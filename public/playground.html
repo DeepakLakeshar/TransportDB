@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MongoDB Query Playground — TransportDB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060b18;--card:#0d1628;--card2:#111d35;--border:#1e3054;
+  --primary:#00c6ff;--primary2:#0072ff;--green:#00e87b;--orange:#ff7c2a;
+  --red:#ff4d6d;--purple:#a855f7;--yellow:#fbbf24;
+  --text:#e2e8f0;--muted:#6b82a8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+
+/* ── HEADER ── */
+header{height:52px;background:linear-gradient(135deg,#0a1628,#0d1e3d);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.25rem;gap:1rem;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--primary2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.logo-text{font-weight:800;font-size:.95rem;background:linear-gradient(90deg,var(--primary),#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.header-sep{width:1px;height:20px;background:var(--border)}
+.pg-title{font-size:.82rem;font-weight:600;color:var(--text)}
+.pg-sub{font-size:.7rem;color:var(--muted)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:.6rem}
+.back-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:.3rem .75rem;border-radius:7px;cursor:pointer;font-size:.75rem;text-decoration:none;transition:all .2s}
+.back-btn:hover{color:var(--primary);border-color:var(--primary)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:270px 1fr 340px;height:calc(100vh - 52px);gap:0}
+
+/* ── SIDEBAR ── */
+.sidebar{border-right:1px solid var(--border);overflow-y:auto;background:var(--card)}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sidebar-section{border-bottom:1px solid var(--border)}
+.sidebar-section-head{padding:.65rem 1rem;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:.4rem;cursor:pointer;user-select:none;background:var(--card2)}
+.sidebar-section-head:hover{color:var(--text)}
+.query-item{padding:.5rem 1rem .5rem 1.25rem;cursor:pointer;border-left:2px solid transparent;transition:all .15s}
+.query-item:hover{background:rgba(0,198,255,.05);border-left-color:var(--primary)}
+.query-item-label{font-size:.73rem;font-weight:500;color:var(--text)}
+.query-item-desc{font-size:.65rem;color:var(--muted);margin-top:.15rem;font-family:var(--mono)}
+.q-cat-badge{font-size:.6rem;padding:.1rem .4rem;border-radius:4px;font-weight:600;margin-bottom:.2rem;display:inline-block}
+.cat-c{background:rgba(0,198,255,.15);color:var(--primary)}
+.cat-l{background:rgba(0,232,123,.15);color:var(--green)}
+.cat-a{background:rgba(255,124,42,.15);color:var(--orange)}
+.cat-u{background:rgba(255,77,109,.15);color:var(--red)}
+.cat-ag{background:rgba(168,85,247,.15);color:var(--purple)}
+.cat-i{background:rgba(251,191,36,.15);color:var(--yellow)}
+.cat-cr{background:rgba(0,198,255,.15);color:var(--primary)}
+
+/* ── MIDDLE — EDITOR + RESULTS ── */
+.middle{display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.editor-pane{border-bottom:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+
+/* toolbar */
+.editor-toolbar{padding:.6rem 1rem;display:flex;align-items:center;gap:.6rem;background:var(--card2);border-bottom:1px solid var(--border);flex-shrink:0}
+.toolbar-title{font-size:.78rem;font-weight:600;color:var(--text)}
+.shortcut-hint{font-size:.65rem;color:var(--muted);margin-left:auto}
+.run-btn{background:linear-gradient(135deg,var(--green),#00a854);border:none;color:#000;font-weight:700;padding:.35rem .9rem;border-radius:7px;cursor:pointer;font-size:.78rem;font-family:var(--font);display:flex;align-items:center;gap:.4rem;transition:all .2s}
+.run-btn:hover{opacity:.85;transform:translateY(-1px)}
+.run-btn:disabled{opacity:.5;transform:none;cursor:not-allowed}
+.clear-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.3rem .65rem;border-radius:6px;cursor:pointer;font-size:.72rem;font-family:var(--font);transition:all .2s}
+.clear-btn:hover{color:var(--red);border-color:var(--red)}
+
+/* editor area */
+.editor-wrap{position:relative;flex:1;min-height:140px;max-height:260px}
+.line-nums{position:absolute;left:0;top:0;bottom:0;width:36px;background:#020813;border-right:1px solid var(--border);padding:.85rem .4rem;text-align:right;font-family:var(--mono);font-size:.72rem;color:#334155;line-height:1.55;user-select:none;pointer-events:none;overflow:hidden}
+#queryEditor{width:100%;height:100%;background:#020813;border:none;outline:none;color:#e2e8f0;font-family:var(--mono);font-size:.8rem;line-height:1.55;padding:.85rem .85rem .85rem 46px;resize:none;tab-size:2;white-space:pre}
+#queryEditor::placeholder{color:#334155}
+#queryEditor::-webkit-scrollbar{width:6px;height:6px}
+#queryEditor::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* results */
+.results-pane{overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.results-toolbar{padding:.55rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--card2);border-bottom:1px solid var(--border);flex-shrink:0}
+.results-title{font-size:.75rem;font-weight:600;color:var(--text)}
+.result-meta{font-size:.68rem;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.meta-badge{background:var(--card);border:1px solid var(--border);padding:.2rem .55rem;border-radius:5px;font-family:var(--mono)}
+.meta-ok{border-color:rgba(0,232,123,.3);color:var(--green)}
+.meta-err{border-color:rgba(255,77,109,.3);color:var(--red)}
+.meta-time{color:var(--yellow)}
+.results-body{flex:1;overflow-y:auto;padding:.85rem 1rem;font-family:var(--mono);font-size:.75rem;line-height:1.65}
+.results-body::-webkit-scrollbar{width:6px}
+.results-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.placeholder-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:.75rem;color:var(--muted)}
+.placeholder-icon{font-size:2.5rem;opacity:.3}
+.placeholder-text{font-size:.78rem}
+
+/* JSON syntax highlighting */
+.json-wrap{animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.j-key{color:#93c5fd}
+.j-str{color:#86efac}
+.j-num{color:#fb923c}
+.j-bool{color:#a78bfa}
+.j-null{color:#64748b}
+.j-punc{color:#475569}
+.result-msg{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;padding:.55rem .75rem;border-radius:8px;font-size:.75rem;font-weight:500}
+.result-msg.ok{background:rgba(0,232,123,.1);border:1px solid rgba(0,232,123,.2);color:var(--green)}
+.result-msg.err{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);color:var(--red)}
+.doc-card{background:#020813;border:1px solid var(--border);border-radius:8px;padding:.65rem .85rem;margin:.4rem 0;border-left:2px solid var(--primary);animation:fadeUp .15s ease}
+.doc-card:hover{border-left-color:var(--green)}
+.doc-index{font-size:.62rem;color:var(--muted);margin-bottom:.3rem}
+.scalar-result{background:#020813;border:1px solid var(--border);border-radius:8px;padding:.85rem;color:var(--yellow);font-size:1rem;font-weight:600;text-align:center;margin-top:.5rem}
+.error-block{background:rgba(255,77,109,.05);border:1px solid rgba(255,77,109,.2);border-radius:10px;padding:1rem;color:var(--red);font-size:.75rem;line-height:1.6}
+
+/* ── RIGHT — HISTORY + COLLECTIONS ── */
+.right-pane{border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:var(--card)}
+.rpane-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.rpane-tab{flex:1;padding:.55rem .5rem;font-size:.72rem;cursor:pointer;text-align:center;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;font-weight:500;background:transparent;border-top:none;border-left:none;border-right:none;font-family:var(--font)}
+.rpane-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:var(--card2)}
+.rpane-body{flex:1;overflow-y:auto;padding:.75rem}
+.rpane-body::-webkit-scrollbar{width:4px}
+.rpane-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* History items */
+.hist-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.55rem .75rem;margin:.35rem 0;cursor:pointer;transition:all .15s}
+.hist-item:hover{border-color:var(--primary)}
+.hist-query{font-family:var(--mono);font-size:.65rem;color:#93c5fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-meta{font-size:.6rem;color:var(--muted);margin-top:.2rem;display:flex;gap:.5rem}
+.hist-ok{color:var(--green)}.hist-err{color:var(--red)}
+.hist-empty{text-align:center;color:var(--muted);font-size:.75rem;padding:2rem 1rem}
+
+/* Collection info */
+.coll-card{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.65rem .75rem;margin:.35rem 0}
+.coll-name{font-size:.78rem;font-weight:600;color:var(--primary);font-family:var(--mono);display:flex;align-items:center;justify-content:space-between}
+.coll-count{font-size:.7rem;color:var(--muted);margin-top:.3rem}
+.field-chip{display:inline-block;background:rgba(0,198,255,.08);border:1px solid rgba(0,198,255,.15);color:var(--muted);font-size:.6rem;padding:.1rem .4rem;border-radius:4px;margin:.15rem .15rem 0 0;font-family:var(--mono)}
+
+/* Toast */
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;background:var(--card2);border:1px solid var(--green);color:var(--green);padding:.6rem 1.1rem;border-radius:9px;font-size:.78rem;font-weight:500;z-index:999;transform:translateY(80px);transition:transform .25s;pointer-events:none}
+.toast.show{transform:translateY(0)}
+.loader{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:#000;border-radius:50%;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Scrollbar for sidebar */
+.sidebar-body{display:block}
+.collapsed .sidebar-body{display:none}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="/">
+    <div class="logo-icon">🚗</div>
+    <div class="logo-text">TransportDB</div>
+  </a>
+  <div class="header-sep"></div>
+  <div>
+    <div class="pg-title">⚡ MongoDB Query Playground</div>
+    <div class="pg-sub">Live query execution against TransportDB</div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span id="conn-label" style="font-size:.7rem;color:var(--green)">Connected</span>
+    <a class="back-btn" href="/">← Dashboard</a>
+  </div>
+</header>
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- ══ LEFT SIDEBAR — EXAMPLE QUERIES ══ -->
+  <div class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">📄 CRUD — Create / Read</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.find({})`)">
+          <div class="q-cat-badge cat-cr">READ</div>
+          <div class="query-item-label">Find all drivers</div>
+          <div class="query-item-desc">db.drivers.find({})</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.findOne({ driver_id: 'DRV001' })`)">
+          <div class="q-cat-badge cat-cr">READ</div>
+          <div class="query-item-label">Find one by ID</div>
+          <div class="query-item-desc">findOne({ driver_id })</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.find({}, { name: 1, earnings: 1, _id: 0 })`)">
+          <div class="q-cat-badge cat-cr">PROJECTION</div>
+          <div class="query-item-label">Select specific fields</div>
+          <div class="query-item-desc">find({}, { name:1, _id:0 })</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.insertOne({\n  driver_id: 'DRV011',\n  name: 'Arjun Sharma',\n  age: 28,\n  status: 'active',\n  ratings: [4.5, 4.8],\n  languages: ['Hindi', 'English'],\n  earnings: 45000,\n  total_trips: 120,\n  experience_years: 3,\n  verified: true,\n  contact: {\n    phone: '9876500011',\n    address: { city: 'Delhi', state: 'Delhi' }\n  },\n  joining_date: new Date()\n})`)">
+          <div class="q-cat-badge cat-cr">INSERT</div>
+          <div class="query-item-label">Insert new driver</div>
+          <div class="query-item-desc">insertOne({ ... })</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.passengers.insertOne({\n  passenger_id: 'PSG013',\n  name: 'Priya Mehta',\n  age: 24,\n  membership: 'gold',\n  wallet_balance: 800,\n  trips_taken: 0,\n  ratings_given: [],\n  payment_methods: ['UPI', 'Card'],\n  home_location: { city: 'Mumbai' },\n  joining_date: new Date()\n})`)">
+          <div class="q-cat-badge cat-cr">INSERT</div>
+          <div class="query-item-label">Insert new passenger</div>
+          <div class="query-item-desc">insertOne({ ... })</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.insertMany([\n  { driver_id: 'DRV012', name: 'Vikram Joshi', age: 32, status: 'active', earnings: 60000, total_trips: 200 },\n  { driver_id: 'DRV013', name: 'Suresh Patel', age: 40, status: 'inactive', earnings: 30000, total_trips: 80 }\n])`)">
+          <div class="q-cat-badge cat-cr">INSERT</div>
+          <div class="query-item-label">Insert many drivers</div>
+          <div class="query-item-desc">insertMany([...])</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.countDocuments({ status: 'active' })`)">
+          <div class="q-cat-badge cat-cr">COUNT</div>
+          <div class="query-item-label">Count active drivers</div>
+          <div class="query-item-desc">countDocuments(filter)</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.distinct('contact.address.city')`)">
+          <div class="q-cat-badge cat-cr">DISTINCT</div>
+          <div class="query-item-label">All unique cities</div>
+          <div class="query-item-desc">distinct('field')</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">🔍 Comparison Operators</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ total_trips: { $gt: 1000 } }, { name:1, total_trips:1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$gt</div>
+          <div class="query-item-label">Trips greater than 1000</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.find({ fare: { $gte: 200, $lte: 400 } }, { trip_id:1, fare:1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$gte $lte</div>
+          <div class="query-item-label">Fare between ₹200–₹400</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.vehicles.find({ kilometers_driven: { $lt: 40000 } }, { model:1, kilometers_driven:1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$lt</div>
+          <div class="query-item-label">KM driven less than 40000</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.find({ status: { $ne: 'cancelled' } }, { trip_id:1, status:1, fare:1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$ne</div>
+          <div class="query-item-label">Trips NOT cancelled</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ 'contact.address.city': { $in: ['Chandigarh','Delhi','Mumbai'] } }, { name:1, 'contact.address.city':1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$in</div>
+          <div class="query-item-label">Drivers in specific cities</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.vehicles.find({ fuel_type: { $nin: ['CNG','Electric'] } }, { model:1, fuel_type:1, _id:0 })`)">
+          <div class="q-cat-badge cat-c">$nin</div>
+          <div class="query-item-label">Vehicles NOT CNG/Electric</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">⚡ Logical Operators</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.find({\n  $and: [\n    { status: 'active' },\n    { experience_years: { $gt: 5 } }\n  ]\n}, { name:1, status:1, experience_years:1, _id:0 })`)">
+          <div class="q-cat-badge cat-l">$and</div>
+          <div class="query-item-label">Active + experienced drivers</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.find({\n  $or: [\n    { status: 'completed' },\n    { status: 'ongoing' }\n  ]\n}, { trip_id:1, status:1, fare:1, _id:0 })`)">
+          <div class="q-cat-badge cat-l">$or</div>
+          <div class="query-item-label">Completed OR ongoing trips</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ verified: { $not: { $eq: false } } }, { name:1, verified:1, _id:0 })`)">
+          <div class="q-cat-badge cat-l">$not</div>
+          <div class="query-item-label">Verified drivers only</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.vehicles.find({\n  $nor: [\n    { status: 'active' },\n    { status: 'maintenance' }\n  ]\n}, { model:1, status:1, _id:0 })`)">
+          <div class="q-cat-badge cat-l">$nor</div>
+          <div class="query-item-label">Neither active nor maintenance</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">📦 Array Operators</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ languages: { $all: ['Hindi','English'] } }, { name:1, languages:1, _id:0 })`)">
+          <div class="q-cat-badge cat-a">$all</div>
+          <div class="query-item-label">Speak Hindi AND English</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ ratings: { $elemMatch: { $gte: 4.8 } } }, { name:1, ratings:1, _id:0 })`)">
+          <div class="q-cat-badge cat-a">$elemMatch</div>
+          <div class="query-item-label">Rating ≥ 4.8 in array</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.find({ languages: { $size: 3 } }, { name:1, languages:1, _id:0 })`)">
+          <div class="q-cat-badge cat-a">$size</div>
+          <div class="query-item-label">Exactly 3 languages</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.find({ 'waypoints.0': { $exists: true } }, { trip_id:1, waypoints:1, _id:0 })`)">
+          <div class="q-cat-badge cat-a">$exists</div>
+          <div class="query-item-label">Trips with waypoints</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">✏️ Update Operators (CRUD)</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV001' },\n  { $set: { status: 'inactive', 'contact.address.city': 'Mumbai' } }\n)`)">
+          <div class="q-cat-badge cat-u">$set</div>
+          <div class="query-item-label">Update driver status+city</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV001' },\n  { $inc: { total_trips: 1, earnings: 350 } }\n)`)">
+          <div class="q-cat-badge cat-u">$inc</div>
+          <div class="query-item-label">Increment trips & earnings</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateMany(\n  { status: 'active' },\n  { $mul: { earnings: 1.1 } }\n)`)">
+          <div class="q-cat-badge cat-u">$mul</div>
+          <div class="query-item-label">10% bonus all active drivers</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV002' },\n  { $push: { ratings: 4.9 } }\n)`)">
+          <div class="q-cat-badge cat-u">$push</div>
+          <div class="query-item-label">Add rating to driver</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV003' },\n  { $push: { ratings: { $each: [4.6, 4.8, 5.0], $sort: -1, $slice: 5 } } }\n)`)">
+          <div class="q-cat-badge cat-u">$push $each</div>
+          <div class="query-item-label">Add multiple ratings sorted</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV004' },\n  { $addToSet: { languages: 'Tamil' } }\n)`)">
+          <div class="q-cat-badge cat-u">$addToSet</div>
+          <div class="query-item-label">Add language (no duplicates)</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV005' },\n  { $pull: { ratings: { $lt: 3.5 } } }\n)`)">
+          <div class="q-cat-badge cat-u">$pull</div>
+          <div class="query-item-label">Remove low ratings</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV006' },\n  { $pop: { ratings: -1 } }\n)`)">
+          <div class="q-cat-badge cat-u">$pop</div>
+          <div class="query-item-label">Remove first rating</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV007' },\n  { $min: { earnings: 50000 } }\n)`)">
+          <div class="q-cat-badge cat-u">$min</div>
+          <div class="query-item-label">Set earnings to minimum</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV008' },\n  { $max: { earnings: 500000 } }\n)`)">
+          <div class="q-cat-badge cat-u">$max</div>
+          <div class="query-item-label">Set earnings to maximum</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.vehicles.updateOne(\n  { vehicle_id: 'VH001' },\n  { $currentDate: { lastUpdated: true } }\n)`)">
+          <div class="q-cat-badge cat-u">$currentDate</div>
+          <div class="query-item-label">Stamp current timestamp</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.updateOne(\n  { driver_id: 'DRV011' },\n  { $unset: { experience_years: '' } }\n)`)">
+          <div class="q-cat-badge cat-u">$unset</div>
+          <div class="query-item-label">Remove a field</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.deleteOne({ driver_id: 'DRV011' })`)">
+          <div class="q-cat-badge cat-u">DELETE</div>
+          <div class="query-item-label">Delete driver DRV011</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.deleteMany({ status: 'inactive' })`)">
+          <div class="q-cat-badge cat-u">DELETE MANY</div>
+          <div class="query-item-label">Delete all inactive drivers</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">🔗 Aggregation Pipeline</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.trips.aggregate([\n  { $match: { status: 'completed' } },\n  { $group: {\n      _id: '$driver_id',\n      totalRevenue: { $sum: '$fare' },\n      tripCount: { $sum: 1 },\n      avgFare: { $avg: '$fare' }\n  }},\n  { $sort: { totalRevenue: -1 } }\n])`)">
+          <div class="q-cat-badge cat-ag">$group</div>
+          <div class="query-item-label">Revenue per driver</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.aggregate([\n  { $match: { status: 'completed' } },\n  { $lookup: {\n      from: 'drivers',\n      localField: 'driver_id',\n      foreignField: 'driver_id',\n      as: 'driver'\n  }},\n  { $unwind: '$driver' },\n  { $project: { trip_id:1, fare:1, 'driver.name':1, status:1, _id:0 } },\n  { $limit: 8 }\n])`)">
+          <div class="q-cat-badge cat-ag">$lookup</div>
+          <div class="query-item-label">Join trips with drivers</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.aggregate([\n  { $group: { _id: '$contact.address.city', count: { $sum: 1 } } },\n  { $sort: { count: -1 } }\n])`)">
+          <div class="q-cat-badge cat-ag">$group</div>
+          <div class="query-item-label">Drivers per city</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.aggregate([\n  { $group: {\n      _id: '$payment.method',\n      totalAmount: { $sum: '$fare' },\n      count: { $sum: 1 },\n      avgFare: { $avg: '$fare' }\n  }},\n  { $sort: { totalAmount: -1 } }\n])`)">
+          <div class="q-cat-badge cat-ag">$group</div>
+          <div class="query-item-label">Revenue by payment method</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.aggregate([\n  { $unwind: '$ratings' },\n  { $group: {\n      _id: '$driver_id',\n      name: { $first: '$name' },\n      avgRating: { $avg: '$ratings' },\n      ratingCount: { $sum: 1 }\n  }},\n  { $sort: { avgRating: -1 } },\n  { $limit: 5 }\n])`)">
+          <div class="q-cat-badge cat-ag">$unwind</div>
+          <div class="query-item-label">Top rated drivers</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-head" onclick="toggleSection(this)">📑 Indexes</div>
+      <div class="sidebar-body">
+        <div class="query-item" onclick="loadQ(`db.drivers.getIndexes()`)">
+          <div class="q-cat-badge cat-i">VIEW</div>
+          <div class="query-item-label">View all driver indexes</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.getIndexes()`)">
+          <div class="q-cat-badge cat-i">VIEW</div>
+          <div class="query-item-label">View all trip indexes</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.createIndex({ name: 1 }, { name: 'idx_driver_name' })`)">
+          <div class="q-cat-badge cat-i">CREATE</div>
+          <div class="query-item-label">Create index on name</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.createIndex({ status: 1, earnings: -1 }, { name: 'idx_status_earnings' })`)">
+          <div class="q-cat-badge cat-i">COMPOUND</div>
+          <div class="query-item-label">Compound index (status+earnings)</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.createIndex({ ratings: 1 }, { name: 'idx_ratings_multikey' })`)">
+          <div class="q-cat-badge cat-i">MULTIKEY</div>
+          <div class="query-item-label">Multikey index on ratings[]</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.trips.createIndex({ driver_id: 1, status: 1, fare: -1 })`)">
+          <div class="q-cat-badge cat-i">COMPOUND</div>
+          <div class="query-item-label">3-field compound index</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`db.drivers.dropIndex('idx_driver_name')`)">
+          <div class="q-cat-badge cat-i">DROP</div>
+          <div class="query-item-label">Drop an index by name</div>
+        </div>
+        <div class="query-item" onclick="loadQ(`show collections`)">
+          <div class="q-cat-badge cat-i">INFO</div>
+          <div class="query-item-label">Show all collections</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end sidebar -->
+
+  <!-- ══ MIDDLE — EDITOR + RESULTS ══ -->
+  <div class="middle">
+
+    <!-- Editor -->
+    <div class="editor-pane">
+      <div class="editor-toolbar">
+        <span class="toolbar-title">✏️ MongoDB Query Editor</span>
+        <code style="font-size:.65rem;color:var(--muted);background:var(--card2);border:1px solid var(--border);padding:.15rem .5rem;border-radius:4px">Ctrl + Enter</code>
+        <span style="font-size:.65rem;color:var(--muted)">to run</span>
+        <span class="shortcut-hint"></span>
+        <button class="clear-btn" onclick="clearEditor()">✕ Clear</button>
+        <button class="run-btn" id="runBtn" onclick="executeQuery()">
+          <span>▶ Run Query</span>
+        </button>
+      </div>
+      <div class="editor-wrap">
+        <div class="line-nums" id="lineNums">1</div>
+        <textarea id="queryEditor" spellcheck="false"
+          placeholder="Type any MongoDB query here...
+Examples:
+  db.drivers.find({ status: 'active' })
+  db.drivers.insertOne({ driver_id: 'DRV011', name: 'Test' })
+  db.drivers.updateOne({ driver_id: 'DRV001' }, { $set: { status: 'inactive' } })
+  db.drivers.deleteOne({ driver_id: 'DRV011' })
+  db.trips.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }])
+  db.drivers.createIndex({ name: 1 })
+  db.drivers.getIndexes()
+  show collections"></textarea>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-pane">
+      <div class="results-toolbar">
+        <span class="results-title">📊 Query Results</span>
+        <div class="result-meta" id="resultMeta" style="display:none">
+          <span class="meta-badge meta-time" id="metaTime"></span>
+          <span class="meta-badge" id="metaCount"></span>
+          <span class="meta-badge" id="metaStatus"></span>
+        </div>
+      </div>
+      <div class="results-body" id="resultsBody">
+        <div class="placeholder-msg">
+          <div class="placeholder-icon">🔍</div>
+          <div class="placeholder-text">Type a query and press <strong style="color:var(--primary)">Run</strong> or <strong style="color:var(--primary)">Ctrl+Enter</strong></div>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:.25rem">All MongoDB operators supported: $gt, $in, $and, $push, $aggregate...</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end middle -->
+
+  <!-- ══ RIGHT PANE ══ -->
+  <div class="right-pane">
+    <div class="rpane-tabs">
+      <button class="rpane-tab active" onclick="switchRTab('history', this)">🕐 History</button>
+      <button class="rpane-tab" onclick="switchRTab('schema', this)">🗃 Collections</button>
+    </div>
+
+    <!-- History -->
+    <div class="rpane-body" id="rtab-history">
+      <div class="hist-empty" id="histEmpty">No queries run yet.<br/>Run your first query to see history here.</div>
+      <div id="histList"></div>
+    </div>
+
+    <!-- Schema / Collections -->
+    <div class="rpane-body" id="rtab-schema" style="display:none">
+      <div id="schemaContent">
+        <div style="text-align:center;color:var(--muted);font-size:.75rem;padding:1.5rem">Loading collections...</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────
+const history = [];
+let isRunning = false;
+
+// ─── EDITOR LINE NUMBERS ─────────────────────────────────────────
+const editor = document.getElementById('queryEditor');
+const lineNums = document.getElementById('lineNums');
+
+function updateLineNums() {
+  const lines = editor.value.split('\n').length;
+  lineNums.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
+}
+editor.addEventListener('input', updateLineNums);
+editor.addEventListener('scroll', () => { lineNums.scrollTop = editor.scrollTop; });
+updateLineNums();
+
+// Tab key inserts 2 spaces
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart;
+    editor.value = editor.value.substring(0, s) + '  ' + editor.value.substring(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+    updateLineNums();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    executeQuery();
+  }
+});
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────
+function toggleSection(head) {
+  const body = head.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+function loadQ(q) {
+  editor.value = q;
+  updateLineNums();
+  editor.focus();
+}
+
+function clearEditor() {
+  editor.value = '';
+  updateLineNums();
+  editor.focus();
+}
+
+// ─── RIGHT TABS ───────────────────────────────────────────────────
+function switchRTab(tab, btn) {
+  document.querySelectorAll('.rpane-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rtab-history').style.display = tab === 'history' ? 'block' : 'none';
+  document.getElementById('rtab-schema').style.display  = tab === 'schema'  ? 'block' : 'none';
+  if (tab === 'schema') loadSchema();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = err ? 'var(--red)' : 'var(--green)';
+  t.style.color = err ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── JSON SYNTAX HIGHLIGHT ────────────────────────────────────────
+function highlight(json) {
+  if (typeof json !== 'string') json = JSON.stringify(json, null, 2);
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+\.?\d*([eE][+-]?\d+)?)/g, m => {
+      if (/^"/.test(m)) {
+        if (/:$/.test(m)) return `<span class="j-key">${m}</span>`;
+        return `<span class="j-str">${m}</span>`;
+      }
+      if (/true|false/.test(m)) return `<span class="j-bool">${m}</span>`;
+      if (/null/.test(m)) return `<span class="j-null">${m}</span>`;
+      return `<span class="j-num">${m}</span>`;
+    });
+}
+
+// ─── RENDER RESULTS ───────────────────────────────────────────────
+function renderResults(res, query) {
+  const body = document.getElementById('resultsBody');
+  const meta = document.getElementById('resultMeta');
+  const metaStatus = document.getElementById('metaStatus');
+  const metaCount  = document.getElementById('metaCount');
+  const metaTime   = document.getElementById('metaTime');
+  meta.style.display = 'flex';
+  metaTime.textContent = `⏱ ${res.ms}ms`;
+
+  if (!res.success) {
+    body.innerHTML = `<div class="error-block">${res.error}</div>`;
+    metaStatus.textContent = '✗ Error';
+    metaStatus.className = 'meta-badge meta-err';
+    metaCount.textContent = '';
+    return;
+  }
+
+  metaStatus.textContent = '✓ Success';
+  metaStatus.className = 'meta-badge meta-ok';
+
+  const r = res.result;
+  let html = `<div class="result-msg ok">✓ ${res.message}</div>`;
+
+  if (Array.isArray(r)) {
+    metaCount.textContent = `${r.length} doc${r.length !== 1 ? 's' : ''}`;
+    if (r.length === 0) {
+      html += `<div style="text-align:center;color:var(--muted);padding:2rem;font-size:.8rem">⚠ No documents matched</div>`;
+    } else {
+      html += r.map((doc, i) => `
+        <div class="doc-card">
+          <div class="doc-index">Document ${i + 1}</div>
+          <pre style="white-space:pre-wrap;word-break:break-all">${highlight(doc)}</pre>
+        </div>`).join('');
+    }
+  } else if (typeof r === 'object' && r !== null) {
+    metaCount.textContent = '1 result';
+    html += `<div class="doc-card"><pre style="white-space:pre-wrap;word-break:break-all">${highlight(r)}</pre></div>`;
+  } else {
+    // Scalar (count, etc.)
+    metaCount.textContent = 'scalar';
+    html += `<div class="scalar-result">${r}</div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+// ─── EXECUTE QUERY ────────────────────────────────────────────────
+async function executeQuery() {
+  const query = editor.value.trim();
+  if (!query) return toast('⚠ Type a query first', true);
+  if (isRunning) return;
+
+  isRunning = true;
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span> Running...';
+  btn.style.background = 'var(--card2)';
+
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = `<div class="placeholder-msg"><div class="placeholder-icon" style="animation:spin .6s linear infinite">⚙</div><div class="placeholder-text">Executing query...</div></div>`;
+
+  try {
+    const res = await fetch('/api/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    }).then(r => r.json());
+
+    renderResults(res, query);
+
+    // Add to history
+    const item = { query, success: res.success, message: res.message || res.error, ms: res.ms, ts: new Date() };
+    history.unshift(item);
+    renderHistory();
+
+    if (res.success) toast('✓ Query executed!');
+    else toast('✗ ' + (res.error || 'Error'), true);
+
+  } catch(e) {
+    document.getElementById('resultsBody').innerHTML = `<div class="error-block">❌ Network error: ${e.message}</div>`;
+    toast('❌ Network error', true);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '▶ Run Query';
+  btn.style.background = '';
+  isRunning = false;
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('histList');
+  const empty = document.getElementById('histEmpty');
+  if (history.length === 0) { empty.style.display = 'block'; el.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  el.innerHTML = history.slice(0, 40).map((h, i) => `
+    <div class="hist-item" onclick="loadQ(${JSON.stringify(h.query)})">
+      <div class="hist-query">${h.query.replace(/\n/g, ' ')}</div>
+      <div class="hist-meta">
+        <span class="${h.success ? 'hist-ok' : 'hist-err'}">${h.success ? '✓' : '✗'} ${h.success ? h.message : h.message}</span>
+        <span>⏱ ${h.ms}ms</span>
+        <span>${h.ts.toLocaleTimeString()}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── SCHEMA ────────────────────────────────────────────────────────
+const schemaInfo = {
+  drivers: {
+    count: '10 documents',
+    fields: ['driver_id','name','age','status','earnings','total_trips','experience_years','verified','languages[]','ratings[]','contact.phone','contact.address.city','vehicle_id','joining_date']
+  },
+  vehicles: {
+    count: '10 documents',
+    fields: ['vehicle_id','registration_number','brand','model','type','fuel_type','capacity','year','status','kilometers_driven','features[]','maintenance.last_service']
+  },
+  passengers: {
+    count: '12 documents',
+    fields: ['passenger_id','name','age','membership','wallet_balance','trips_taken','payment_methods[]','ratings_given[]','home_location.city']
+  },
+  trips: {
+    count: '25 documents',
+    fields: ['trip_id','driver_id','passenger_id','vehicle_id','route_id','fare','distance_km','status','pickup.location','dropoff.location','payment.method','payment.status','rating.driver_rating','waypoints[]']
+  },
+  routes: {
+    count: '8 documents',
+    fields: ['route_id','route_name','origin','destination','distance_km','estimated_time_min','base_fare','avg_daily_trips','stops[]','peak_hours[]']
+  }
+};
+
+function loadSchema() {
+  const el = document.getElementById('schemaContent');
+  el.innerHTML = Object.entries(schemaInfo).map(([name, info]) => `
+    <div class="coll-card">
+      <div class="coll-name">
+        <span>${name}</span>
+        <span style="font-size:.65rem;color:var(--muted)">${info.count}</span>
+      </div>
+      <div class="coll-count" style="margin-bottom:.4rem">Fields:</div>
+      <div>${info.fields.map(f => `<span class="field-chip">${f}</span>`).join('')}</div>
+      <div style="margin-top:.6rem;display:flex;gap:.4rem">
+        <button onclick="loadQ('db.${name}.find({})')" style="background:rgba(0,198,255,.1);border:1px solid rgba(0,198,255,.2);color:var(--primary);padding:.2rem .55rem;border-radius:5px;cursor:pointer;font-size:.65rem">find all</button>
+        <button onclick="loadQ('db.${name}.countDocuments({})')" style="background:rgba(0,198,255,.1);border:1px solid rgba(0,198,255,.2);color:var(--primary);padding:.2rem .55rem;border-radius:5px;cursor:pointer;font-size:.65rem">count</button>
+        <button onclick="loadQ('db.${name}.getIndexes()')" style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);color:var(--yellow);padding:.2rem .55rem;border-radius:5px;cursor:pointer;font-size:.65rem">indexes</button>
+      </div>
+    </div>`).join('');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+// Load a welcome query
+loadQ(`// Welcome to MongoDB Query Playground!\n// Click any example on the left, or type your own query.\n// Press Ctrl+Enter or click Run to execute.\n\ndb.drivers.find({ status: 'active' }, { name: 1, earnings: 1, total_trips: 1, _id: 0 })`);
+</script>
+</body>
+</html>
