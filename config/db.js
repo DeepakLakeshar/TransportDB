@@ -1,34 +1,19 @@
-const { MongoClient } = require('mongodb');
+const mongoose = require('mongoose');
 
-const MONGODB_URI = 'mongodb://localhost:27017';
-const DB_NAME = 'TransportDB';
-
-let client;
-let db;
-
-async function connectDB() {
+const connectDB = async () => {
   try {
-    client = new MongoClient(MONGODB_URI);
-    await client.connect();
-    db = client.db(DB_NAME);
-    console.log(`✅ Connected to MongoDB — Database: ${DB_NAME}`);
-    return db;
+    // Note: useNewUrlParser / useUnifiedTopology removed in Mongoose v9+
+    const conn = await mongoose.connect(process.env.MONGO_URI);
+    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+    console.log(`✅ Database: ${conn.connection.name}`);
   } catch (error) {
-    console.error('❌ MongoDB connection error:', error.message);
-    throw error;
+    console.error(`❌ MongoDB Connection Error: ${error.message}`);
+    process.exit(1);
   }
-}
+};
 
-function getDB() {
-  if (!db) throw new Error('Database not initialized. Call connectDB() first.');
-  return db;
-}
+// Returns the native MongoDB Db object (used by routes that call getDB())
+const getDB = () => mongoose.connection.db;
 
-async function closeDB() {
-  if (client) {
-    await client.close();
-    console.log('🔌 MongoDB connection closed.');
-  }
-}
-
-module.exports = { connectDB, getDB, closeDB };
+module.exports = connectDB;
+module.exports.getDB = getDB;

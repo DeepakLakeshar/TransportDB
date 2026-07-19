@@ -1,938 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>TransportDB — MongoDB Data Engineering Project</title>
-<meta name="description" content="UCS677 Data Engineering Project — Transport Management System built with MongoDB, Node.js and Express"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TransportMS — Transport Management System</title>
+<meta name="description" content="TransportMS — Transport Management System"/>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#060b18;--card:#0d1628;--card2:#111d35;--border:#1e3054;
-  --primary:#00c6ff;--primary2:#0072ff;--green:#00e87b;--orange:#ff7c2a;--red:#ff4d6d;--purple:#a855f7;
-  --text:#e2e8f0;--muted:#6b82a8;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
-}
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
-/* ── HEADER ── */
-header{background:linear-gradient(135deg,#0a1628,#0d1e3d);border-bottom:1px solid var(--border);padding:0 2rem;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
-.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{display:flex;align-items:center;gap:.75rem;text-decoration:none}
-.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--primary2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
-.logo-text{font-weight:800;font-size:1.1rem;background:linear-gradient(90deg,var(--primary),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.logo-sub{font-size:.7rem;color:var(--muted);font-weight:400}
-.header-nav{display:flex;gap:.5rem}
-.nav-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.8rem;transition:all .2s}
-.nav-btn:hover,.nav-btn.active{background:var(--card2);color:var(--primary);border-color:var(--primary)}
-.seed-btn{background:linear-gradient(135deg,var(--green),#00a854);border:none;color:#000;font-weight:600;padding:.4rem 1rem;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.8rem;transition:all .2s}
-.seed-btn:hover{opacity:.85;transform:translateY(-1px)}
-/* ── LAYOUT ── */
-.main{max-width:1400px;margin:0 auto;padding:2rem}
-.page{display:none}.page.active{display:block}
-/* ── STATS CARDS ── */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden;transition:transform .2s}
-.stat-card:hover{transform:translateY(-3px)}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
-.stat-card.blue{--accent:linear-gradient(90deg,var(--primary),var(--primary2))}
-.stat-card.green{--accent:linear-gradient(90deg,var(--green),#00b359)}
-.stat-card.orange{--accent:linear-gradient(90deg,var(--orange),#ff5e00)}
-.stat-card.purple{--accent:linear-gradient(90deg,var(--purple),#7c3aed)}
-.stat-card.red{--accent:linear-gradient(90deg,var(--red),#e11d48)}
-.stat-card.teal{--accent:linear-gradient(90deg,#06b6d4,#0891b2)}
-.stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
-.stat-value{font-size:1.8rem;font-weight:800;color:var(--text)}
-.stat-sub{font-size:.7rem;color:var(--muted);margin-top:.3rem}
-.stat-icon{position:absolute;right:1rem;top:1rem;font-size:1.8rem;opacity:.15}
-/* ── SECTION ── */
-.section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
-.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
-.section-title{font-size:1rem;font-weight:700;color:var(--text)}
-.section-badge{background:var(--card2);border:1px solid var(--border);padding:.25rem .6rem;border-radius:6px;font-size:.7rem;color:var(--muted)}
-/* ── TABLE ── */
-.table-wrap{overflow-x:auto;border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:.8rem}
-th{background:var(--card2);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:.75rem 1rem;text-align:left;font-weight:600;font-size:.7rem;border-bottom:1px solid var(--border)}
-td{padding:.7rem 1rem;border-bottom:1px solid rgba(30,48,84,.5);color:var(--text)}
-tr:hover td{background:rgba(255,255,255,.02)}
-.badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.65rem;font-weight:600}
-.badge-green{background:rgba(0,232,123,.1);color:var(--green)}
-.badge-red{background:rgba(255,77,109,.1);color:var(--red)}
-.badge-orange{background:rgba(255,124,42,.1);color:var(--orange)}
-.badge-blue{background:rgba(0,198,255,.1);color:var(--primary)}
-.badge-purple{background:rgba(168,85,247,.1);color:var(--purple)}
-/* ── CHARTS ── */
-.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-bottom:1.5rem}
-.chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
-.chart-title{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:1rem}
-.chart-wrap{position:relative;height:220px}
-/* ── QUERY DEMO ── */
-.query-grid{display:grid;gap:1rem}
-.query-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
-.query-card:hover{border-color:var(--primary)}
-.query-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;cursor:pointer;user-select:none}
-.query-num{background:linear-gradient(135deg,var(--primary),var(--primary2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;font-size:.8rem;min-width:30px}
-.query-label{font-size:.78rem;font-weight:500;color:var(--text);flex:1;padding:0 .75rem}
-.query-cat{font-size:.65rem;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:.2rem .5rem;border-radius:5px}
-.query-toggle{color:var(--muted);font-size:1rem;transition:transform .2s}
-.query-card.open .query-toggle{transform:rotate(180deg)}
-.query-body{display:none;padding:0 1rem 1rem}
-.query-card.open .query-body{display:block}
-.query-code{background:#020813;border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;margin-bottom:.75rem;font-family:var(--mono);font-size:.72rem;color:#93c5fd;overflow-x:auto;white-space:pre-wrap;line-height:1.6}
-.result-row{font-size:.72rem;color:var(--muted);background:var(--bg);border-radius:6px;padding:.5rem .75rem;margin:.3rem 0;font-family:var(--mono);border-left:2px solid var(--primary)}
-.run-btn{background:linear-gradient(135deg,var(--primary),var(--primary2));border:none;color:var(--bg);padding:.35rem .8rem;border-radius:7px;cursor:pointer;font-size:.72rem;font-weight:600;font-family:var(--font);transition:opacity .2s}
-.run-btn:hover{opacity:.85}
-/* ── INDEXES ── */
-.idx-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:.5rem 0}
-.idx-name{font-family:var(--mono);font-size:.78rem;color:var(--primary)}
-.idx-detail{font-size:.7rem;color:var(--muted);margin-top:.3rem}
-/* ── EMPTY ── */
-.empty{text-align:center;padding:3rem;color:var(--muted);font-size:.85rem}
-/* ── FORM ── */
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1rem}
-.form-group label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.4rem}
-.form-group input,.form-group select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:.5rem .75rem;border-radius:8px;font-family:var(--font);font-size:.82rem;outline:none;transition:border-color .2s}
-.form-group input:focus,.form-group select:focus{border-color:var(--primary)}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));border:none;color:#000;font-weight:600;padding:.55rem 1.2rem;border-radius:9px;cursor:pointer;font-family:var(--font);font-size:.82rem;transition:opacity .2s}
-.btn-primary:hover{opacity:.85}
-.btn-danger{background:rgba(255,77,109,.15);border:1px solid var(--red);color:var(--red);padding:.35rem .75rem;border-radius:7px;cursor:pointer;font-family:var(--font);font-size:.75rem;transition:all .2s}
-.btn-danger:hover{background:var(--red);color:#fff}
-/* ── TOAST ── */
-.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card2);border:1px solid var(--green);color:var(--green);padding:.75rem 1.25rem;border-radius:10px;font-size:.82rem;font-weight:500;z-index:999;transform:translateY(100px);transition:transform .3s;pointer-events:none}
-.toast.show{transform:translateY(0)}
-/* ── LOADING ── */
-.loader{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:.5rem}
-@keyframes spin{to{transform:rotate(360deg)}}
-.hero-banner{background:linear-gradient(135deg,#0a1628,#0d1e3d,#130d28);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
-.hero-banner::after{content:'🚗';position:absolute;right:2rem;top:50%;transform:translateY(-50%);font-size:5rem;opacity:.08}
-.hero-title{font-size:1.5rem;font-weight:800;background:linear-gradient(90deg,var(--primary),#a78bfa,var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem}
-.hero-sub{color:var(--muted);font-size:.85rem;line-height:1.6}
-.hero-tags{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
-.tag{background:rgba(0,198,255,.1);border:1px solid rgba(0,198,255,.2);color:var(--primary);padding:.25rem .65rem;border-radius:20px;font-size:.7rem;font-weight:500}
-.tag.green{background:rgba(0,232,123,.1);border-color:rgba(0,232,123,.2);color:var(--green)}
-.tag.purple{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.2);color:var(--purple)}
-.tag.orange{background:rgba(255,124,42,.1);border-color:rgba(255,124,42,.2);color:var(--orange)}
-.tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
-.tab{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;border-radius:8px;cursor:pointer;font-size:.78rem;transition:all .2s}
-.tab.active,.tab:hover{background:var(--primary);color:#000;border-color:var(--primary);font-weight:600}
-/* ── LIVE TERMINAL ── */
-.terminal{background:#020813;border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.terminal-header{background:#0a1628;border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;align-items:center;gap:.5rem}
-.t-dot{width:10px;height:10px;border-radius:50%}
-.t-title{font-size:.72rem;color:var(--muted);font-family:var(--mono);flex:1;text-align:center}
-.terminal-body{padding:1rem;min-height:160px;max-height:280px;overflow-y:auto;font-family:var(--mono);font-size:.72rem;line-height:1.7}
-.t-line{animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-.t-cmd{color:#93c5fd}.t-ok{color:var(--green)}.t-err{color:var(--red)}.t-info{color:var(--muted)}.t-res{color:#fbbf24}
-/* ── MODAL ── */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.modal-overlay.open{display:flex}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;width:90%;max-width:560px;position:relative}
-.modal-title{font-size:1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text)}
-.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
-.modal-close:hover{color:var(--red)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#3B4FCD;--pd:#2D3AAF;--bg:#F0F2F5;--card:#fff;--bd:#E5E7EB;--tx:#1A1D2E;--mu:#6B7280;--gn:#10B981;--rd:#EF4444;--or:#F59E0B}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.hidden{display:none!important}
+
+/* LOGIN */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B2D8F 0%,#6B3FA0 100%)}
+.lbox{background:#fff;border-radius:20px;padding:2.5rem 2rem;width:90%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.llogo{text-align:center;font-size:2.2rem;margin-bottom:.35rem}
+.ltitle{font-size:1.55rem;font-weight:800;text-align:center;color:var(--tx)}
+.lsub{text-align:center;color:var(--mu);font-size:.83rem;margin:.2rem 0 1.5rem}
+.rtabs{display:flex;background:#F3F4F6;padding:.25rem;border-radius:10px;margin-bottom:1.5rem;gap:.25rem}
+.rtab{flex:1;padding:.5rem;border:none;background:transparent;border-radius:8px;font-weight:600;color:var(--mu);cursor:pointer;font-size:.88rem;transition:.15s}
+.rtab.active{background:var(--p);color:#fff}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.7rem;font-weight:700;color:var(--mu);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
+.inp{width:100%;padding:0 14px;border:none;border-radius:10px;font-size:14px;color:var(--tx);background:#F5F6FA;outline:none;transition:.15s;font-family:inherit;height:44px}
+.inp:focus{border-color:var(--p);background:#fff}
+.lbtn{width:100%;padding:.75rem;border:none;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--p);color:#fff;transition:.15s;margin-top:.25rem}
+.lbtn:hover{background:var(--pd)}
+.forgot{text-align:center;margin-top:.85rem;font-size:.82rem;color:var(--mu);cursor:pointer}
+.forgot:hover{color:var(--p)}
+
+/* NAV */
+nav{background:#fff;border-bottom:1px solid var(--bd);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.nlogo{font-weight:800;color:var(--p);font-size:1.05rem;display:flex;align-items:center;gap:.4rem}
+.nlinks{display:flex;gap:.3rem;align-items:center}
+.nl{padding:.38rem .85rem;border-radius:50px;border:none;background:transparent;color:var(--mu);font-size:.83rem;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit}
+.nl:hover{background:#F3F4F6;color:var(--tx)}
+.nl.act{background:var(--p);color:#fff;font-weight:700}
+.nl.out{border:1.5px solid var(--rd);color:var(--rd)}
+.nl.out:hover{background:var(--rd);color:#fff}
+.nusr{font-size:.83rem;color:var(--mu);margin-right:.25rem}
+
+/* LAYOUT */
+.pw{max-width:1100px;margin:0 auto;padding:1.5rem 1rem}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+.sc{background:#fff;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.07);padding:1.2rem;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,var(--p))}
+.sl{font-size:.68rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.45rem}
+.sv{font-size:2rem;font-weight:800;line-height:1}
+.ss{font-size:.68rem;color:var(--mu);margin-top:.3rem}
+
+/* CARD */
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.07);padding:1.25rem;margin-bottom:1.25rem}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{text-align:left;padding:.6rem 1rem;color:var(--mu);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--bd)}
+td{padding:.65rem 1rem;border-bottom:1px solid #F3F4F6;vertical-align:middle}
+tr:hover td{background:#FAFBFF}
+.tid{color:var(--p);font-family:monospace;font-size:.8rem;font-weight:600;cursor:pointer}
+.tid:hover{text-decoration:underline}
+
+/* BADGE */
+.badge{display:inline-block;padding:.22rem .65rem;border-radius:50px;font-size:.71rem;font-weight:700}
+.bg{background:#D1FAE5;color:#065F46}
+.br{background:#FEE2E2;color:#991B1B}
+.by{background:#FEF3C7;color:#92400E}
+.bb{background:#DBEAFE;color:#1E40AF}
+
+/* SEC HEADER */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.st{font-size:1rem;font-weight:700}
+
+/* BUTTONS */
+.btn{padding:.42rem .9rem;border-radius:50px;border:none;font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-p{background:var(--p);color:#fff}
+.btn-p:hover{background:var(--pd)}
+.btn-d{background:#FEE2E2;color:var(--rd);border:1px solid #FECACA}
+.btn-d:hover{background:var(--rd);color:#fff}
+.btn-s{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+.btn-s:hover{background:var(--gn);color:#fff}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:16px;padding:2rem;width:90%;max-width:440px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:1.2rem}
+.mc{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--mu);line-height:1}
+.mc:hover{color:var(--rd)}
+.fw{width:100%;padding:.6rem;margin-top:.5rem}
+
+/* FORM GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+
+/* WELCOME BANNER */
+.wb{background:linear-gradient(135deg,#3B4FCD,#6D28D9);color:#fff;border-radius:14px;padding:1.75rem 2rem;margin-bottom:1.25rem}
+.wb h2{font-size:1.35rem;font-weight:800;margin-bottom:.35rem}
+.wb p{opacity:.88;font-size:.88rem}
+
+/* FARE BOX */
+.fb{background:#EEF0FF;border:1.5px solid #C7D2FE;border-radius:10px;padding:.8rem 1rem;margin:.75rem 0 1rem;font-size:.9rem;color:var(--p);font-weight:700}
+.fb span{font-weight:400;font-size:.8rem;color:var(--mu)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:.72rem 1.2rem;border-radius:10px;font-size:.84rem;font-weight:500;z-index:999;transform:translateY(120px);opacity:0;transition:.3s;pointer-events:none;color:#fff;max-width:320px}
+.toast.show{transform:none;opacity:1}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <a class="logo" href="#">
-      <div class="logo-icon">🚗</div>
-      <div>
-        <div class="logo-text">TransportDB</div>
-        <div class="logo-sub">MongoDB Data Engineering · UCS677</div>
-      </div>
-    </a>
-    <div class="header-nav">
-      <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
-      <button class="nav-btn" onclick="showPage('data')">Data</button>
-      <button class="nav-btn" onclick="showPage('queries')">Queries</button>
-      <button class="nav-btn" onclick="showPage('indexes')">Indexes</button>
-      <button class="nav-btn" onclick="showPage('analytics')">Analytics</button>
-      <a href="/playground.html" target="_blank" style="background:linear-gradient(135deg,#a855f7,#7c3aed);border:none;color:#fff;font-weight:700;padding:.4rem 1rem;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.8rem;text-decoration:none;display:flex;align-items:center;gap:.35rem">⚡ Playground</a>
-      <button class="seed-btn" onclick="seedDB()">🌱 Seed DB</button>
+<!-- ════════════════ LOGIN SCREEN ════════════════ -->
+<div id="loginScreen">
+  <div class="lbox">
+    <div class="llogo">🚗</div>
+    <div class="ltitle">TransportMS</div>
+    <div class="lsub">Transport Management System</div>
+    <div class="rtabs">
+      <button class="rtab active" id="tabAdmin" onclick="switchRole('admin')">Admin</button>
+      <button class="rtab" id="tabPass" onclick="switchRole('passenger')">Passenger</button>
     </div>
-  </div>
-</header>
-
-<div class="main">
-
-<!-- ═══════════════════════════ DASHBOARD ═══════════════════════════ -->
-<div id="page-dashboard" class="page active">
-  <div class="hero-banner">
-    <div class="hero-title">Transport Management System</div>
-    <div class="hero-sub">UCS677 — Data Engineering Project | Dr. Mandeep Kaur<br/>Built with MongoDB · Node.js · Express.js</div>
-    <div class="hero-tags">
-      <span class="tag">CRUD Operations</span>
-      <span class="tag">Query Operators</span>
-      <span class="tag green">Array Operators</span>
-      <span class="tag green">Update Operators</span>
-      <span class="tag purple">Indexes</span>
-      <span class="tag purple">Aggregation Pipeline</span>
-      <span class="tag orange">Nested Documents</span>
-      <span class="tag orange">5 Collections</span>
-    </div>
-  </div>
-
-  <div class="stats-grid" id="statsGrid">
-    <div class="stat-card blue"><div class="stat-icon">👨‍✈️</div><div class="stat-label">Total Drivers</div><div class="stat-value" id="s-drivers">—</div><div class="stat-sub" id="s-active-drivers">Loading...</div></div>
-    <div class="stat-card green"><div class="stat-icon">🚗</div><div class="stat-label">Vehicles</div><div class="stat-value" id="s-vehicles">—</div><div class="stat-sub" id="s-active-vehicles">Loading...</div></div>
-    <div class="stat-card purple"><div class="stat-icon">👥</div><div class="stat-label">Passengers</div><div class="stat-value" id="s-passengers">—</div><div class="stat-sub">Registered</div></div>
-    <div class="stat-card orange"><div class="stat-icon">🗺️</div><div class="stat-label">Total Trips</div><div class="stat-value" id="s-trips">—</div><div class="stat-sub" id="s-completed">Loading...</div></div>
-    <div class="stat-card teal"><div class="stat-icon">🛣️</div><div class="stat-label">Routes</div><div class="stat-value" id="s-routes">—</div><div class="stat-sub">Active Routes</div></div>
-    <div class="stat-card red"><div class="stat-icon">💰</div><div class="stat-label">Total Revenue</div><div class="stat-value" id="s-revenue">—</div><div class="stat-sub" id="s-avg-fare">Loading...</div></div>
-  </div>
-
-  <!-- 🔴 LIVE MONGODB TERMINAL -->
-  <div class="section" style="margin-bottom:1.5rem">
-    <div class="section-header">
-      <div class="section-title">🔴 Live MongoDB Query Monitor</div>
-      <div style="display:flex;gap:.5rem">
-        <button class="btn-primary" onclick="openModal('driver')">➕ Add Driver</button>
-        <button class="btn-primary" style="background:linear-gradient(135deg,var(--purple),#7c3aed)" onclick="openModal('passenger')">➕ Add Passenger</button>
-        <button style="background:rgba(255,77,109,.15);border:1px solid var(--red);color:var(--red);padding:.4rem .9rem;border-radius:8px;cursor:pointer;font-size:.78rem" onclick="clearTerminal()">🗑 Clear</button>
-      </div>
-    </div>
-    <p style="color:var(--muted);font-size:.75rem;margin-bottom:.75rem">Every Add / Delete operation below shows the live MongoDB query being executed in real-time 👇</p>
-    <div class="terminal">
-      <div class="terminal-header">
-        <div class="t-dot" style="background:#ff5f57"></div>
-        <div class="t-dot" style="background:#febc2e"></div>
-        <div class="t-dot" style="background:#28c840"></div>
-        <div class="t-title">mongodb://localhost:27017/TransportDB</div>
-      </div>
-      <div class="terminal-body" id="liveTerminal">
-        <div class="t-line t-info">// 🚗 TransportDB — Live Query Monitor</div>
-        <div class="t-line t-info">// Perform any operation above to see MongoDB queries execute here...</div>
-        <div class="t-line t-ok">Connected to TransportDB ✓</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="charts-grid">
-    <div class="chart-card"><div class="chart-title">🗺️ Revenue by Route</div><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">📊 Trip Status Distribution</div><div class="chart-wrap"><canvas id="tripStatusChart"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">💳 Payment Methods</div><div class="chart-wrap"><canvas id="paymentChart"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">🚙 Revenue by Vehicle Type</div><div class="chart-wrap"><canvas id="vehicleChart"></canvas></div></div>
+    <div class="fg"><label>Mobile Number</label><input class="inp" id="lMobile" type="tel" maxlength="10" placeholder="10-digit mobile"/></div>
+    <div class="fg"><label>Password</label><input class="inp" id="lPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="lbtn" id="loginBtn" onclick="doLogin()">Login as Admin</button>
+    <div class="forgot" onclick="alert('Contact administrator to reset your password.')">Forgot Password?</div>
+    <div class="forgot" style="margin-top:.5rem">Don't have an account? <a href="/register.html" style="color:var(--p);text-decoration:none;font-weight:600">Register</a></div>
   </div>
 </div>
 
-<!-- ═══════════════════════════ DATA ═══════════════════════════ -->
-<div id="page-data" class="page">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('drivers')">👨‍✈️ Drivers</button>
-    <button class="tab" onclick="switchTab('vehicles')">🚗 Vehicles</button>
-    <button class="tab" onclick="switchTab('passengers')">👥 Passengers</button>
-    <button class="tab" onclick="switchTab('trips')">🗺️ Trips</button>
-    <button class="tab" onclick="switchTab('routes')">🛣️ Routes</button>
+<!-- ════════════════ ADMIN APP ════════════════ -->
+<div id="adminApp" class="hidden">
+  <nav>
+    <div class="nlogo">🚗 TransportMS</div>
+    <div class="nlinks">
+      <button class="nl act" id="nav-dashboard" onclick="adminNav('dashboard')">Dashboard</button>
+      <button class="nl" id="nav-passengers" onclick="adminNav('passengers')">👥 Passengers</button>
+      <button class="nl" id="nav-drivers" onclick="adminNav('drivers')">🚗 Drivers</button>
+      <button class="nl" id="nav-vehicles" onclick="adminNav('vehicles')">🚌 Vehicles</button>
+      <button class="nl" id="nav-admin" onclick="adminNav('admin')">👤 Admin</button>
+      <button class="nl out" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Dashboard -->
+  <div id="pg-dashboard" class="pw">
+    <div class="stats">
+      <div class="sc" style="--ac:#3B4FCD"><div class="sl">Total Passengers</div><div class="sv" id="st-p">—</div><div class="ss">Registered</div></div>
+      <div class="sc" style="--ac:#3B4FCD"><div class="sl">Total Drivers</div><div class="sv" id="st-d">—</div><div class="ss">Registered</div></div>
+      <div class="sc" style="--ac:#10B981"><div class="sl">Total Bookings</div><div class="sv" id="st-b">—</div><div class="ss">All time</div></div>
+      <div class="sc" style="--ac:#F59E0B"><div class="sl">Pending Requests</div><div class="sv" id="st-pn">—</div><div class="ss">Awaiting approval</div></div>
+      <div class="sc" style="--ac:#8B5CF6"><div class="sl">Vehicles Available</div><div class="sv" id="st-av">—</div><div class="ss">Ready to dispatch</div></div>
+    </div>
+    <div class="card">
+      <div class="sh"><div class="st">📋 Ride Requests</div><button class="btn btn-p" onclick="loadDashboard()">⟳ Refresh</button></div>
+      <div class="tw">
+        <table><thead><tr><th>ID</th><th>Passenger</th><th>Route</th><th>Distance</th><th>Fare</th><th>Vehicle</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bTbody"><tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--mu)">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
   </div>
 
-  <!-- DRIVERS -->
-  <div id="tab-drivers">
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">➕ Add New Driver</div>
-      </div>
-      <div class="form-grid">
-        <div class="form-group"><label>Driver ID</label><input id="f-driver_id" placeholder="DRV011"/></div>
-        <div class="form-group"><label>Name</label><input id="f-name" placeholder="Full Name"/></div>
-        <div class="form-group"><label>Age</label><input id="f-age" type="number" placeholder="30"/></div>
-        <div class="form-group"><label>License Number</label><input id="f-license" placeholder="PB-0120-001122"/></div>
-        <div class="form-group"><label>City</label><input id="f-city" placeholder="Chandigarh"/></div>
-        <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="9876543210"/></div>
-        <div class="form-group"><label>Vehicle ID</label><input id="f-vehicle" placeholder="VH001"/></div>
-        <div class="form-group"><label>Status</label>
-          <select id="f-status"><option>active</option><option>inactive</option></select>
+  <!-- Passengers -->
+  <div id="pg-passengers" class="pw hidden">
+    <div class="card">
+      <div class="sh"><div class="st">👥 Passengers</div><button class="btn btn-p" onclick="openModal('addP')">+ Add Passenger</button></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="pTbody"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--mu)">Loading...</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Drivers -->
+  <div id="pg-drivers" class="pw hidden">
+    <div class="card">
+      <div class="sh"><div class="st">🚗 Drivers</div><button class="btn btn-p" onclick="openModal('addD')">+ Add Driver</button></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="dTbody"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--mu)">Loading...</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Vehicles -->
+  <div id="pg-vehicles" class="pw hidden">
+    <div class="card">
+      <div class="sh"><div class="st">🚌 Vehicles</div><button class="btn btn-p" onclick="openModal('addV')">+ Add Vehicle</button></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Plate Number</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="vTbody"><tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--mu)">Loading...</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Admin Info -->
+  <div id="pg-admin" class="pw hidden">
+    <div class="card">
+      <div class="st" style="margin-bottom:1rem">👤 Admin Account</div>
+      <p style="color:var(--mu);font-size:.9rem">Logged in as <strong>Admin</strong></p>
+      <p style="color:var(--mu);font-size:.9rem;margin-top:.5rem">Mobile: <strong id="admMobile">—</strong></p>
+      <p style="color:var(--mu);font-size:.82rem;margin-top:1rem;line-height:1.6">Admin credentials are configured via server environment variables.<br/>To change credentials, update <code>ADMIN_MOBILE</code> and <code>ADMIN_PASSWORD</code> in the <code>.env</code> file.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PASSENGER APP ════════════════ -->
+<div id="passengerApp" class="hidden">
+  <nav>
+    <div class="nlogo">🚗 TransportMS</div>
+    <div class="nlinks">
+      <span class="nusr">👤 <strong id="paxName">—</strong></span>
+      <button class="nl out" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="pw">
+    <div class="wb">
+      <h2>Welcome, <span id="paxWelcome">—</span>! 👋</h2>
+      <p>Request a ride and track your bookings below.</p>
+    </div>
+    <div class="card">
+      <div class="st" style="margin-bottom:1.25rem">🗺️ Request a Ride</div>
+      <div class="g2">
+        <div class="fg"><label>Pickup Location</label><input class="inp" id="rPickup" placeholder="e.g. Chandigarh"/></div>
+        <div class="fg"><label>Drop Location</label><input class="inp" id="rDrop" placeholder="e.g. Delhi"/></div>
+        <div class="fg"><label>Distance (KM)</label><input class="inp" id="rDist" type="number" min="1" placeholder="e.g. 50" oninput="calcFare()"/></div>
+        <div class="fg"><label>Vehicle Type</label>
+          <select class="inp" id="rVtype">
+            <option>Economy Hatchback - 4 Seater</option>
+            <option>Sedan - 4 Seater</option>
+            <option>8-Seater Van</option>
+            <option>Bus</option>
+          </select>
         </div>
       </div>
-      <button class="btn-primary" onclick="addDriver()">➕ Add Driver</button>
+      <div class="fb">🔥 Estimated Fare: ₹<span id="fareVal">0</span> <span>(distance × ₹10/km)</span></div>
+      <button class="btn btn-p" style="padding:.6rem 1.5rem;font-size:.9rem" onclick="submitRide()">Submit Ride Request</button>
     </div>
-    <div class="section">
-      <div class="section-header"><div class="section-title">All Drivers</div><div class="section-badge" id="drivers-count">—</div></div>
-      <div class="table-wrap"><table><thead><tr><th>Driver ID</th><th>Name</th><th>Age</th><th>City</th><th>Trips</th><th>Earnings</th><th>Status</th><th>Verified</th><th>Action</th></tr></thead>
-      <tbody id="drivers-tbody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
-    </div>
-  </div>
-
-  <!-- VEHICLES -->
-  <div id="tab-vehicles" style="display:none">
-    <div class="section">
-      <div class="section-header"><div class="section-title">All Vehicles</div>
-        <div style="display:flex;gap:.5rem;align-items:center">
-          <div class="section-badge" id="vehicles-count">—</div>
-          <button class="btn-primary" onclick="openModal('vehicle')">➕ Add Vehicle</button>
-        </div>
-      </div>
-      <div class="table-wrap"><table><thead><tr><th>Vehicle ID</th><th>Registration</th><th>Brand</th><th>Model</th><th>Type</th><th>Fuel</th><th>Capacity</th><th>KM Driven</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="vehicles-tbody"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody></table></div>
-    </div>
-  </div>
-
-  <!-- PASSENGERS -->
-  <div id="tab-passengers" style="display:none">
-    <div class="section">
-      <div class="section-header"><div class="section-title">All Passengers</div>
-        <div style="display:flex;gap:.5rem;align-items:center">
-          <div class="section-badge" id="passengers-count">—</div>
-          <button class="btn-primary" style="background:linear-gradient(135deg,var(--purple),#7c3aed)" onclick="openModal('passenger')">➕ Add Passenger</button>
-        </div>
-      </div>
-      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>City</th><th>Trips</th><th>Membership</th><th>Wallet</th><th>Payment Methods</th><th>Action</th></tr></thead>
-      <tbody id="passengers-tbody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
-    </div>
-  </div>
-
-  <!-- TRIPS -->
-  <div id="tab-trips" style="display:none">
-    <div class="section">
-      <div class="section-header"><div class="section-title">All Trips</div><div class="section-badge" id="trips-count">—</div></div>
-      <div class="table-wrap"><table><thead><tr><th>Trip ID</th><th>Driver</th><th>Passenger</th><th>From</th><th>To</th><th>Distance</th><th>Fare</th><th>Payment</th><th>Status</th><th>Rating</th></tr></thead>
-      <tbody id="trips-tbody"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody></table></div>
-    </div>
-  </div>
-
-  <!-- ROUTES -->
-  <div id="tab-routes" style="display:none">
-    <div class="section">
-      <div class="section-header"><div class="section-title">All Routes</div><div class="section-badge" id="routes-count">—</div></div>
-      <div class="table-wrap"><table><thead><tr><th>Route ID</th><th>Name</th><th>Origin</th><th>Destination</th><th>Distance</th><th>Est. Time</th><th>Stops</th><th>Base Fare</th><th>Daily Trips</th></tr></thead>
-      <tbody id="routes-tbody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
+    <div class="card">
+      <div class="sh"><div class="st">🗂️ My Bookings</div><button class="btn btn-p" onclick="loadMyBookings()">⟳ Refresh</button></div>
+      <div class="tw"><table><thead><tr><th>Route</th><th>Distance</th><th>Fare</th><th>Vehicle</th><th>Status</th><th>Driver Details</th></tr></thead>
+      <tbody id="mbTbody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--mu)">No bookings yet.</td></tr></tbody></table></div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════ QUERIES ═══════════════════════════ -->
-<div id="page-queries" class="page">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">🔍 MongoDB Query Demonstrations — All Syllabus Topics</div>
-      <button class="btn-primary" onclick="runAllQueries()" id="run-queries-btn">▶ Run All Queries</button>
-    </div>
-    <p style="color:var(--muted);font-size:.8rem;margin-bottom:1rem">Click any query card to expand it, or click "Run All Queries" to execute all MongoDB queries against the live database.</p>
-    <div class="query-grid" id="queryGrid">
-      <div class="empty">Click "Run All Queries" to execute all 36 MongoDB query demonstrations</div>
-    </div>
+<!-- ════════════════ MODALS ════════════════ -->
+<div class="ov hidden" id="m-addP">
+  <div class="modal">
+    <button class="mc" onclick="closeModal('addP')">✕</button>
+    <h3>Add Passenger</h3>
+    <div class="fg"><label>Full Name</label><input class="inp" id="ap-n" placeholder="Full name"/></div>
+    <div class="fg"><label>Mobile Number</label><input class="inp" id="ap-m" type="tel" maxlength="10" placeholder="10-digit mobile"/></div>
+    <div class="fg"><label>Password</label><input class="inp" id="ap-p" type="password" placeholder="Create password"/></div>
+    <button class="btn btn-p fw" onclick="addPassenger()">Add Passenger</button>
   </div>
 </div>
 
-<!-- ═══════════════════════════ INDEXES ═══════════════════════════ -->
-<div id="page-indexes" class="page">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">📑 Database Indexes — All Collections</div>
-      <button class="btn-primary" onclick="loadIndexes()">🔄 Refresh</button>
-    </div>
-    <div id="indexes-content"><div class="empty">Loading indexes...</div></div>
-  </div>
-  <div class="section">
-    <div class="section-title" style="margin-bottom:1rem">📖 Index Reference</div>
-    <div style="font-size:.8rem;color:var(--muted);line-height:1.8">
-      <p>• <span style="color:var(--primary)">Single Field Index</span>: Indexes on individual fields like <code style="color:#93c5fd">driver_id</code>, <code style="color:#93c5fd">status</code>, <code style="color:#93c5fd">earnings</code></p>
-      <p>• <span style="color:var(--green)">Compound Index</span>: Indexes spanning multiple fields like <code style="color:#93c5fd">{status:1, experience_years:-1}</code></p>
-      <p>• <span style="color:var(--orange)">Multikey Index</span>: Automatically created when indexing array fields like <code style="color:#93c5fd">ratings[]</code>, <code style="color:#93c5fd">languages[]</code></p>
-      <p>• <span style="color:var(--purple)">Unique Index</span>: Prevents duplicate values — applied to <code style="color:#93c5fd">driver_id</code>, <code style="color:#93c5fd">vehicle_id</code>, etc.</p>
-    </div>
+<div class="ov hidden" id="m-addD">
+  <div class="modal">
+    <button class="mc" onclick="closeModal('addD')">✕</button>
+    <h3>Add Driver</h3>
+    <div class="fg"><label>Full Name</label><input class="inp" id="ad-n" placeholder="Driver name"/></div>
+    <div class="fg"><label>Mobile Number</label><input class="inp" id="ad-m" type="tel" maxlength="10" placeholder="10-digit mobile"/></div>
+    <button class="btn btn-p fw" onclick="addDriver()">Add Driver</button>
   </div>
 </div>
 
-<!-- ═══════════════════════════ ANALYTICS ═══════════════════════════ -->
-<div id="page-analytics" class="page">
-  <div class="charts-grid">
-    <div class="chart-card"><div class="chart-title">📈 Driver Earnings Leaderboard</div><div class="chart-wrap"><canvas id="earningsChart"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">🛣️ Trips per Route</div><div class="chart-wrap"><canvas id="routeTripsChart"></canvas></div></div>
-  </div>
-  <div class="section">
-    <div class="section-header"><div class="section-title">💡 Aggregation Pipeline Results</div></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Driver ID</th><th>Total Revenue</th><th>Total Trips</th><th>Avg Fare</th></tr></thead>
-        <tbody id="agg-tbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
-      </table>
+<div class="ov hidden" id="m-addV">
+  <div class="modal">
+    <button class="mc" onclick="closeModal('addV')">✕</button>
+    <h3>Add Vehicle</h3>
+    <div class="fg"><label>Vehicle Name</label><input class="inp" id="av-n" placeholder="e.g. Toyota Innova"/></div>
+    <div class="fg"><label>Plate Number</label><input class="inp" id="av-pl" placeholder="e.g. PB-01-AB-1234"/></div>
+    <div class="fg"><label>Type</label>
+      <select class="inp" id="av-t"><option>4-Seater Car</option><option>8-Seater Van</option><option>Bus</option></select>
     </div>
+    <button class="btn btn-p fw" onclick="addVehicle()">Add Vehicle</button>
   </div>
 </div>
 
-</div><!-- end main -->
+<div class="ov hidden" id="m-approve">
+  <div class="modal" style="max-width:480px">
+    <button class="mc" onclick="closeModal('approve')">✕</button>
+    <h3>✅ Assign Driver</h3>
+    <div class="fg"><label>Select Driver</label><select class="inp" id="appDriver"></select></div>
+    <button class="btn btn-s fw" onclick="confirmApprove()">✅ Confirm &amp; Approve</button>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
-
-<!-- ═══ ADD DRIVER MODAL ═══ -->
-<div class="modal-overlay" id="modal-driver">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('driver')">✕</button>
-    <div class="modal-title">➕ Add New Driver</div>
-    <div class="form-grid">
-      <div class="form-group"><label>Driver ID</label><input id="f-driver_id" placeholder="DRV011"/></div>
-      <div class="form-group"><label>Name</label><input id="f-name" placeholder="Full Name"/></div>
-      <div class="form-group"><label>Age</label><input id="f-age" type="number" placeholder="30"/></div>
-      <div class="form-group"><label>City</label><input id="f-city" placeholder="Chandigarh"/></div>
-      <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="9876543210"/></div>
-      <div class="form-group"><label>License No.</label><input id="f-license" placeholder="PB-0120-001122"/></div>
-      <div class="form-group"><label>Vehicle ID</label><input id="f-vehicle" placeholder="VH001"/></div>
-      <div class="form-group"><label>Status</label><select id="f-status"><option>active</option><option>inactive</option></select></div>
-    </div>
-    <div style="display:flex;gap:.75rem;margin-top:.5rem">
-      <button class="btn-primary" onclick="addDriver()">➕ Add Driver</button>
-      <button onclick="closeModal('driver')" style="background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:.5rem 1rem;border-radius:8px;cursor:pointer">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ ADD PASSENGER MODAL ═══ -->
-<div class="modal-overlay" id="modal-passenger">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('passenger')">✕</button>
-    <div class="modal-title">➕ Add New Passenger</div>
-    <div class="form-grid">
-      <div class="form-group"><label>Passenger ID</label><input id="fp-id" placeholder="PSG013"/></div>
-      <div class="form-group"><label>Name</label><input id="fp-name" placeholder="Full Name"/></div>
-      <div class="form-group"><label>Age</label><input id="fp-age" type="number" placeholder="25"/></div>
-      <div class="form-group"><label>City</label><input id="fp-city" placeholder="Delhi"/></div>
-      <div class="form-group"><label>Phone</label><input id="fp-phone" placeholder="9876500000"/></div>
-      <div class="form-group"><label>Membership</label><select id="fp-membership"><option>silver</option><option>gold</option><option>platinum</option></select></div>
-      <div class="form-group"><label>Wallet Balance (₹)</label><input id="fp-wallet" type="number" placeholder="500"/></div>
-      <div class="form-group"><label>Payment Method</label><select id="fp-payment"><option>UPI</option><option>Card</option><option>Cash</option></select></div>
-    </div>
-    <div style="display:flex;gap:.75rem;margin-top:.5rem">
-      <button class="btn-primary" style="background:linear-gradient(135deg,var(--purple),#7c3aed)" onclick="addPassenger()">➕ Add Passenger</button>
-      <button onclick="closeModal('passenger')" style="background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:.5rem 1rem;border-radius:8px;cursor:pointer">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ ADD VEHICLE MODAL ═══ -->
-<div class="modal-overlay" id="modal-vehicle">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('vehicle')">✕</button>
-    <div class="modal-title">➕ Add New Vehicle</div>
-    <div class="form-grid">
-      <div class="form-group"><label>Vehicle ID</label><input id="fv-id" placeholder="VH011"/></div>
-      <div class="form-group"><label>Registration No.</label><input id="fv-reg" placeholder="PB-01-ZZ-9999"/></div>
-      <div class="form-group"><label>Brand</label><input id="fv-brand" placeholder="Maruti Suzuki"/></div>
-      <div class="form-group"><label>Model</label><input id="fv-model" placeholder="Swift Dzire"/></div>
-      <div class="form-group"><label>Type</label><select id="fv-type"><option>sedan</option><option>suv</option><option>hatchback</option><option>muv</option><option>premium_sedan</option></select></div>
-      <div class="form-group"><label>Fuel Type</label><select id="fv-fuel"><option>CNG</option><option>Petrol</option><option>Diesel</option><option>Electric</option></select></div>
-      <div class="form-group"><label>Capacity</label><input id="fv-cap" type="number" placeholder="4"/></div>
-      <div class="form-group"><label>Year</label><input id="fv-year" type="number" placeholder="2023"/></div>
-    </div>
-    <div style="display:flex;gap:.75rem;margin-top:.5rem">
-      <button class="btn-primary" style="background:linear-gradient(135deg,var(--orange),#e05a00)" onclick="addVehicle()">➕ Add Vehicle</button>
-      <button onclick="closeModal('vehicle')" style="background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:.5rem 1rem;border-radius:8px;cursor:pointer">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<script>
-const API = '';
-
-// ─── LIVE TERMINAL ────────────────────────────────────────────────
-function termLog(line, cls='t-info') {
-  const el = document.getElementById('liveTerminal');
-  if (!el) return;
-  const d = document.createElement('div');
-  d.className = 't-line ' + cls;
-  d.textContent = line;
-  el.appendChild(d);
-  el.scrollTop = el.scrollHeight;
-}
-function clearTerminal() {
-  const el = document.getElementById('liveTerminal');
-  el.innerHTML = '<div class="t-line t-ok">// Terminal cleared ✓ Ready for next operation...</div>';
-}
-
-// ─── MODAL ────────────────────────────────────────────────────────
-function openModal(type) { document.getElementById('modal-'+type).classList.add('open'); }
-function closeModal(type) { document.getElementById('modal-'+type).classList.remove('open'); }
-
-// ─── PAGE NAVIGATION ─────────────────────────────────────────────
-function showPage(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  event.target.classList.add('active');
-  if (name === 'data')      loadAllTabs();
-  if (name === 'indexes')   loadIndexes();
-  if (name === 'analytics') loadAnalytics();
-}
-
-// ─── TOAST ───────────────────────────────────────────────────────
-function toast(msg, isErr=false) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.borderColor = isErr ? 'var(--red)' : 'var(--green)';
-  t.style.color = isErr ? 'var(--red)' : 'var(--green)';
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-
-// ─── SEED DB ─────────────────────────────────────────────────────
-async function seedDB() {
-  toast('⏳ Seeding database...');
-  try {
-    await fetch('/api/seed', { method: 'POST' });
-    toast('✅ Database seeded! Reloading...');
-    setTimeout(() => location.reload(), 1500);
-  } catch(e) { toast('❌ Seed failed: run "npm run seed" in terminal', true); }
-}
-
-// ─── STATS ───────────────────────────────────────────────────────
-async function loadStats() {
-  try {
-    const s = await fetch('/api/stats').then(r => r.json());
-    document.getElementById('s-drivers').textContent = s.drivers;
-    document.getElementById('s-active-drivers').textContent = `${s.activeDrivers} active`;
-    document.getElementById('s-vehicles').textContent = s.vehicles;
-    document.getElementById('s-active-vehicles').textContent = `${s.activeVehicles} active`;
-    document.getElementById('s-passengers').textContent = s.passengers;
-    document.getElementById('s-trips').textContent = s.trips;
-    document.getElementById('s-completed').textContent = `${s.completedTrips} completed`;
-    document.getElementById('s-routes').textContent = s.routes;
-    document.getElementById('s-revenue').textContent = '₹' + s.totalRevenue.toLocaleString('en-IN');
-    document.getElementById('s-avg-fare').textContent = `Avg ₹${s.avgFare} per trip`;
-    loadCharts();
-  } catch(e) { console.error('Stats error:', e); }
-}
-
-// ─── CHARTS ──────────────────────────────────────────────────────
-let charts = {};
-function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
-
-async function loadCharts() {
-  try {
-    const [rev, status, pay, veh] = await Promise.all([
-      fetch('/api/analytics/revenue').then(r=>r.json()),
-      fetch('/api/analytics/trips').then(r=>r.json()),
-      fetch('/api/analytics/payment').then(r=>r.json()),
-      fetch('/api/analytics/vehicles').then(r=>r.json())
-    ]);
-
-    const palette = ['#00c6ff','#00e87b','#ff7c2a','#a855f7','#ff4d6d','#06b6d4','#fbbf24'];
-
-    destroyChart('revenue');
-    charts.revenue = new Chart(document.getElementById('revenueChart'), {
-      type:'bar',
-      data:{ labels: rev.map(r=>r._id), datasets:[{ label:'Revenue (₹)', data: rev.map(r=>r.totalRevenue), backgroundColor: palette, borderRadius:8 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ticks:{color:'#6b82a8'}}, y:{ticks:{color:'#6b82a8'}} } }
-    });
-
-    destroyChart('tripStatus');
-    charts.tripStatus = new Chart(document.getElementById('tripStatusChart'), {
-      type:'doughnut',
-      data:{ labels: status.map(s=>s._id), datasets:[{ data: status.map(s=>s.count), backgroundColor: palette, borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{color:'#e2e8f0'} } } }
-    });
-
-    destroyChart('payment');
-    charts.payment = new Chart(document.getElementById('paymentChart'), {
-      type:'pie',
-      data:{ labels: pay.map(p=>p._id), datasets:[{ data: pay.map(p=>p.count), backgroundColor: palette, borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{color:'#e2e8f0'} } } }
-    });
-
-    destroyChart('vehicle');
-    charts.vehicle = new Chart(document.getElementById('vehicleChart'), {
-      type:'bar',
-      data:{ labels: veh.map(v=>v._id), datasets:[{ label:'Revenue (₹)', data: veh.map(v=>v.totalRevenue), backgroundColor: palette, borderRadius:8 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#6b82a8'}}, y:{ticks:{color:'#6b82a8'}} } }
-    });
-  } catch(e) { console.error('Charts error:', e); }
-}
-
-// ─── DATA TABS ───────────────────────────────────────────────────
-function switchTab(name) {
-  ['drivers','vehicles','passengers','trips','routes'].forEach(t => {
-    document.getElementById('tab-'+t).style.display = t===name ? 'block' : 'none';
-  });
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  event.target.classList.add('active');
-  if (name === 'drivers')    loadDrivers();
-  if (name === 'vehicles')   loadVehicles();
-  if (name === 'passengers') loadPassengers();
-  if (name === 'trips')      loadTrips();
-  if (name === 'routes')     loadRoutes();
-}
-
-function statusBadge(s) {
-  const cls = { active:'green', inactive:'red', completed:'green', cancelled:'red', ongoing:'blue', maintenance:'orange', success:'green', pending:'orange', refunded:'orange' };
-  return `<span class="badge badge-${cls[s]||'blue'}">${s}</span>`;
-}
-
-async function loadAllTabs() { loadDrivers(); }
-
-async function loadDrivers() {
-  try {
-    const data = await fetch('/api/drivers').then(r=>r.json());
-    document.getElementById('drivers-count').textContent = data.length + ' records';
-    document.getElementById('drivers-tbody').innerHTML = data.map(d => `
-      <tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${d.driver_id}</code></td>
-        <td><strong>${d.name}</strong></td>
-        <td>${d.age}</td>
-        <td>${d.contact?.address?.city || '—'}</td>
-        <td>${(d.total_trips||0).toLocaleString()}</td>
-        <td>₹${(d.earnings||0).toLocaleString('en-IN')}</td>
-        <td>${statusBadge(d.status)}</td>
-        <td>${d.verified ? '<span style="color:var(--green)">✓</span>' : '<span style="color:var(--red)">✗</span>'}</td>
-        <td><button class="btn-danger" onclick="deleteDriver('${d.driver_id}')">Delete</button></td>
-      </tr>`).join('');
-  } catch(e) { document.getElementById('drivers-tbody').innerHTML = `<tr><td colspan="9" class="empty">Error loading data</td></tr>`; }
-}
-
-async function loadVehicles() {
-  try {
-    const data = await fetch('/api/vehicles').then(r=>r.json());
-    document.getElementById('vehicles-count').textContent = data.length + ' records';
-    document.getElementById('vehicles-tbody').innerHTML = data.map(v => `
-      <tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${v.vehicle_id}</code></td>
-        <td>${v.registration_number||'—'}</td>
-        <td>${v.brand}</td>
-        <td>${v.model}</td>
-        <td><span class="badge badge-blue">${v.type}</span></td>
-        <td><span class="badge badge-purple">${v.fuel_type}</span></td>
-        <td>${v.capacity}</td>
-        <td>${(v.kilometers_driven||0).toLocaleString()} km</td>
-        <td>${statusBadge(v.status)}</td>
-        <td><button class="btn-danger" onclick="deleteVehicle('${v.vehicle_id}')">Delete</button></td>
-      </tr>`).join('');
-  } catch(e) { }
-}
-
-async function loadPassengers() {
-  try {
-    const data = await fetch('/api/passengers').then(r=>r.json());
-    document.getElementById('passengers-count').textContent = data.length + ' records';
-    document.getElementById('passengers-tbody').innerHTML = data.map(p => {
-      const mem = { gold:'orange', platinum:'purple', silver:'blue' };
-      return `<tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${p.passenger_id}</code></td>
-        <td>${p.name}</td><td>${p.age}</td>
-        <td>${p.home_location?.city||'—'}</td>
-        <td>${p.trips_taken}</td>
-        <td><span class="badge badge-${mem[p.membership]||'blue'}">${p.membership}</span></td>
-        <td>₹${p.wallet_balance}</td>
-        <td>${(p.payment_methods||[]).join(', ')}</td>
-        <td><button class="btn-danger" onclick="deletePassenger('${p.passenger_id}')">Delete</button></td>
-      </tr>`;
-    }).join('');
-  } catch(e) { }
-}
-
-async function loadTrips() {
-  try {
-    const data = await fetch('/api/trips').then(r=>r.json());
-    document.getElementById('trips-count').textContent = data.length + ' records';
-    document.getElementById('trips-tbody').innerHTML = data.map(t => `
-      <tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${t.trip_id}</code></td>
-        <td>${t.driver_id}</td><td>${t.passenger_id}</td>
-        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.pickup?.location||'—'}</td>
-        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.dropoff?.location||'—'}</td>
-        <td>${t.distance_km} km</td>
-        <td>₹${t.fare}</td>
-        <td>${t.payment?.method||'—'}</td>
-        <td>${statusBadge(t.status)}</td>
-        <td>${t.rating?.driver_rating ? '⭐'.repeat(Math.round(t.rating.driver_rating)) : '—'}</td>
-      </tr>`).join('');
-  } catch(e) { }
-}
-
-async function loadRoutes() {
-  try {
-    const data = await fetch('/api/routes').then(r=>r.json());
-    document.getElementById('routes-count').textContent = data.length + ' records';
-    document.getElementById('routes-tbody').innerHTML = data.map(r => `
-      <tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${r.route_id}</code></td>
-        <td>${r.route_name}</td>
-        <td>${r.origin}</td><td>${r.destination}</td>
-        <td>${r.distance_km} km</td>
-        <td>${r.estimated_time_min} min</td>
-        <td>${r.stops?.length||0} stops</td>
-        <td>₹${r.base_fare}</td>
-        <td>${r.avg_daily_trips}</td>
-      </tr>`).join('');
-  } catch(e) { }
-}
-
-// ─── DRIVER CRUD ─────────────────────────────────────────────────
-async function addDriver() {
-  const driver = {
-    driver_id: document.getElementById('f-driver_id').value,
-    name: document.getElementById('f-name').value,
-    age: parseInt(document.getElementById('f-age').value) || 0,
-    license_number: document.getElementById('f-license').value,
-    license_type: 'commercial',
-    contact: { phone: document.getElementById('f-phone').value, address: { city: document.getElementById('f-city').value } },
-    vehicle_id: document.getElementById('f-vehicle').value,
-    ratings: [], status: document.getElementById('f-status').value,
-    total_trips: 0, earnings: 0, languages: [], experience_years: 0, verified: false,
-    joining_date: new Date().toISOString()
-  };
-  if (!driver.driver_id || !driver.name) return toast('❌ Driver ID and Name required', true);
-  termLog(`> db.drivers.insertOne({`, 't-cmd');
-  termLog(`    driver_id: "${driver.driver_id}", name: "${driver.name}",`, 't-cmd');
-  termLog(`    age: ${driver.age}, status: "${driver.status}",`, 't-cmd');
-  termLog(`    contact: { address: { city: "${driver.contact.address.city}" } },`, 't-cmd');
-  termLog(`    ratings: [], languages: [], verified: false`, 't-cmd');
-  termLog(`})`, 't-cmd');
-  try {
-    const res = await fetch('/api/drivers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(driver) });
-    const json = await res.json();
-    if (json.success) {
-      termLog(`✓ Acknowledged: true`, 't-ok');
-      termLog(`✓ insertedId: ${json.insertedId}`, 't-ok');
-      toast('✅ Driver added!'); closeModal('driver'); loadDrivers(); loadStats();
-    } else {
-      termLog(`✗ Error: ${json.error}`, 't-err');
-      toast('❌ ' + (json.error || 'Failed'), true);
-    }
-  } catch(e) { termLog(`✗ Connection error`, 't-err'); toast('❌ Error', true); }
-}
-
-async function deleteDriver(id) {
-  if (!confirm(`Delete driver ${id}? This will run:\ndb.drivers.deleteOne({ driver_id: "${id}" })`)) return;
-  termLog(`> db.drivers.deleteOne({ driver_id: "${id}" })`, 't-cmd');
-  const res = await fetch('/api/drivers/' + id, { method:'DELETE' });
-  const json = await res.json();
-  if (json.deletedCount > 0) {
-    termLog(`✓ deletedCount: ${json.deletedCount}`, 't-ok');
-    toast('✅ Driver deleted'); loadDrivers(); loadStats();
-  } else {
-    termLog(`✗ No document matched that filter`, 't-err');
-    toast('❌ Not found', true);
-  }
-}
-
-// ─── PASSENGER CRUD ───────────────────────────────────────────────
-async function addPassenger() {
-  const p = {
-    passenger_id: document.getElementById('fp-id').value,
-    name: document.getElementById('fp-name').value,
-    age: parseInt(document.getElementById('fp-age').value) || 0,
-    gender: 'Other',
-    contact: { phone: document.getElementById('fp-phone').value },
-    home_location: { city: document.getElementById('fp-city').value },
-    trips_taken: 0, ratings_given: [],
-    payment_methods: [document.getElementById('fp-payment').value],
-    membership: document.getElementById('fp-membership').value,
-    wallet_balance: parseInt(document.getElementById('fp-wallet').value) || 0,
-    joining_date: new Date().toISOString()
-  };
-  if (!p.passenger_id || !p.name) return toast('❌ Passenger ID and Name required', true);
-  termLog(`> db.passengers.insertOne({`, 't-cmd');
-  termLog(`    passenger_id: "${p.passenger_id}", name: "${p.name}",`, 't-cmd');
-  termLog(`    membership: "${p.membership}", wallet_balance: ${p.wallet_balance},`, 't-cmd');
-  termLog(`    payment_methods: ["${p.payment_methods[0]}"], trips_taken: 0`, 't-cmd');
-  termLog(`})`, 't-cmd');
-  try {
-    const res = await fetch('/api/passengers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p) });
-    const json = await res.json();
-    if (json.success) {
-      termLog(`✓ Acknowledged: true, insertedId: ${json.insertedId}`, 't-ok');
-      toast('✅ Passenger added!'); closeModal('passenger'); loadPassengers(); loadStats();
-    } else {
-      termLog(`✗ Error: ${json.error}`, 't-err');
-      toast('❌ ' + (json.error || 'Failed'), true);
-    }
-  } catch(e) { toast('❌ Error', true); }
-}
-
-async function deletePassenger(id) {
-  if (!confirm(`Delete passenger ${id}?\ndb.passengers.deleteOne({ passenger_id: "${id}" })`)) return;
-  termLog(`> db.passengers.deleteOne({ passenger_id: "${id}" })`, 't-cmd');
-  const res = await fetch('/api/passengers/' + id, { method:'DELETE' });
-  const json = await res.json();
-  if (json.deletedCount > 0) {
-    termLog(`✓ deletedCount: ${json.deletedCount}`, 't-ok');
-    toast('✅ Passenger deleted'); loadPassengers(); loadStats();
-  } else {
-    termLog(`✗ No document matched that filter`, 't-err');
-    toast('❌ Not found', true);
-  }
-}
-
-// ─── VEHICLE CRUD ────────────────────────────────────────────────
-async function addVehicle() {
-  const v = {
-    vehicle_id: document.getElementById('fv-id').value,
-    registration_number: document.getElementById('fv-reg').value,
-    brand: document.getElementById('fv-brand').value,
-    model: document.getElementById('fv-model').value,
-    type: document.getElementById('fv-type').value,
-    fuel_type: document.getElementById('fv-fuel').value,
-    capacity: parseInt(document.getElementById('fv-cap').value) || 4,
-    year: parseInt(document.getElementById('fv-year').value) || 2023,
-    features: ['AC','GPS'], status: 'active', kilometers_driven: 0,
-    maintenance: { last_service: new Date().toISOString() },
-  };
-  if (!v.vehicle_id || !v.brand) return toast('❌ Vehicle ID and Brand required', true);
-  termLog(`> db.vehicles.insertOne({`, 't-cmd');
-  termLog(`    vehicle_id: "${v.vehicle_id}", brand: "${v.brand}",`, 't-cmd');
-  termLog(`    model: "${v.model}", type: "${v.type}", fuel_type: "${v.fuel_type}",`, 't-cmd');
-  termLog(`    capacity: ${v.capacity}, status: "active", features: ["AC","GPS"]`, 't-cmd');
-  termLog(`})`, 't-cmd');
-  try {
-    const res = await fetch('/api/vehicles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(v) });
-    const json = await res.json();
-    if (json.success) {
-      termLog(`✓ Acknowledged: true, insertedId: ${json.insertedId}`, 't-ok');
-      toast('✅ Vehicle added!'); closeModal('vehicle'); loadVehicles(); loadStats();
-    } else {
-      termLog(`✗ Error: ${json.error}`, 't-err');
-      toast('❌ ' + (json.error || 'Failed'), true);
-    }
-  } catch(e) { toast('❌ Error', true); }
-}
-
-async function deleteVehicle(id) {
-  if (!confirm(`Delete vehicle ${id}?\ndb.vehicles.deleteOne({ vehicle_id: "${id}" })`)) return;
-  termLog(`> db.vehicles.deleteOne({ vehicle_id: "${id}" })`, 't-cmd');
-  const res = await fetch('/api/vehicles/' + id, { method:'DELETE' });
-  const json = await res.json();
-  if (json.deletedCount > 0) {
-    termLog(`✓ deletedCount: ${json.deletedCount}`, 't-ok');
-    toast('✅ Vehicle deleted'); loadVehicles(); loadStats();
-  } else {
-    termLog(`✗ No document found`, 't-err');
-    toast('❌ Not found', true);
-  }
-}
-
-// ─── QUERIES ─────────────────────────────────────────────────────
-const catColors = {
-  'Comparison':'blue','Logical':'green','Element':'purple','Array Query':'orange',
-  'Nested Document':'teal','Update Operator':'red','Aggregation':'purple'
-};
-const qCategories = [
-  'Comparison','Comparison','Comparison','Comparison','Comparison','Comparison',
-  'Logical','Logical','Logical','Logical',
-  'Element','Element',
-  'Array Query','Array Query','Array Query',
-  'Nested Document','Nested Document','Nested Document',
-  'Update Operator','Update Operator','Update Operator','Update Operator','Update Operator',
-  'Update Operator','Update Operator','Update Operator','Update Operator','Update Operator','Update Operator','Update Operator','Update Operator',
-  'Aggregation','Aggregation','Aggregation','Aggregation','Aggregation'
-];
-
-async function runAllQueries() {
-  const btn = document.getElementById('run-queries-btn');
-  btn.innerHTML = '<span class="loader"></span> Running...';
-  btn.disabled = true;
-  try {
-    const res = await fetch('/api/queries/demo').then(r=>r.json());
-    const grid = document.getElementById('queryGrid');
-    grid.innerHTML = '';
-    const entries = Object.entries(res.results);
-    entries.forEach(([key, q], i) => {
-      const cat = qCategories[i] || 'Query';
-      const col = catColors[cat] || 'blue';
-      const card = document.createElement('div');
-      card.className = 'query-card';
-      card.id = 'qcard-'+i;
-      card.innerHTML = `
-        <div class="query-header" onclick="toggleQuery(${i})">
-          <span class="query-num">Q${String(i+1).padStart(2,'0')}</span>
-          <span class="query-label">${q.label}</span>
-          <span class="query-cat" style="color:var(--${col})">${cat}</span>
-          <span class="query-toggle">▼</span>
-        </div>
-        <div class="query-body">
-          <div class="query-code">${q.query}</div>
-          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.5rem">Result (${q.data?.length||0} document${(q.data?.length||0)!==1?'s':''}):</div>
-          ${(q.data||[]).slice(0,5).map(d => `<div class="result-row">${JSON.stringify(d, null, 0)}</div>`).join('')}
-          ${(q.data||[]).length > 5 ? `<div style="font-size:.7rem;color:var(--muted);margin-top:.3rem">...and ${q.data.length-5} more</div>` : ''}
-        </div>`;
-      grid.appendChild(card);
-    });
-    toast(`✅ ${entries.length} queries executed successfully!`);
-  } catch(e) {
-    toast('❌ Query error: ' + e.message, true);
-    document.getElementById('queryGrid').innerHTML = '<div class="empty">Error running queries. Make sure DB is seeded.</div>';
-  }
-  btn.innerHTML = '▶ Run All Queries';
-  btn.disabled = false;
-}
-
-function toggleQuery(i) {
-  const c = document.getElementById('qcard-'+i);
-  c.classList.toggle('open');
-}
-
-// ─── INDEXES ─────────────────────────────────────────────────────
-async function loadIndexes() {
-  try {
-    const data = await fetch('/api/queries/indexes').then(r=>r.json());
-    const html = Object.entries(data).map(([coll, indexes]) => `
-      <div style="margin-bottom:1.5rem">
-        <div style="font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.75rem;text-transform:capitalize">
-          📑 ${coll} Collection (${indexes.length} indexes)
-        </div>
-        ${indexes.map(idx => {
-          const keys = JSON.stringify(idx.key);
-          let type = 'Single Field';
-          if (Object.keys(idx.key).length > 1) type = 'Compound';
-          const col = type==='Compound' ? 'green' : 'blue';
-          return `<div class="idx-card">
-            <div class="idx-name">${idx.name}</div>
-            <div class="idx-detail">
-              <span style="color:var(--${col})">${type} Index</span>
-              ${idx.unique ? ' · <span style="color:var(--orange)">Unique</span>' : ''}
-              · Keys: <code style="color:#93c5fd;font-size:.7rem">${keys}</code>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`).join('');
-    document.getElementById('indexes-content').innerHTML = html;
-  } catch(e) { document.getElementById('indexes-content').innerHTML = '<div class="empty">Error loading indexes</div>'; }
-}
-
-// ─── ANALYTICS ───────────────────────────────────────────────────
-async function loadAnalytics() {
-  try {
-    const [driversData, revData] = await Promise.all([
-      fetch('/api/analytics/drivers').then(r=>r.json()),
-      fetch('/api/analytics/revenue').then(r=>r.json())
-    ]);
-
-    const palette = ['#00c6ff','#00e87b','#ff7c2a','#a855f7','#ff4d6d','#06b6d4','#fbbf24','#34d399','#f472b6','#60a5fa'];
-
-    destroyChart('earnings');
-    charts.earnings = new Chart(document.getElementById('earningsChart'), {
-      type:'bar',
-      data:{
-        labels: driversData.map(d=>d._id),
-        datasets:[{ label:'Revenue (₹)', data: driversData.map(d=>d.totalEarnings), backgroundColor: palette, borderRadius:8 }]
-      },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#6b82a8'}}, y:{ticks:{color:'#6b82a8'}} }, indexAxis:'y' }
-    });
-
-    destroyChart('routeTrips');
-    charts.routeTrips = new Chart(document.getElementById('routeTripsChart'), {
-      type:'bar',
-      data:{
-        labels: revData.map(r=>r._id),
-        datasets:[{ label:'Trips', data: revData.map(r=>r.tripCount), backgroundColor: palette, borderRadius:8 }]
-      },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#6b82a8'}}, y:{ticks:{color:'#6b82a8'}} } }
-    });
-
-    // Aggregation table
-    document.getElementById('agg-tbody').innerHTML = driversData.map(d => `
-      <tr>
-        <td><code style="color:var(--primary);font-family:var(--mono);font-size:.72rem">${d._id}</code></td>
-        <td>₹${d.totalEarnings.toLocaleString('en-IN')}</td>
-        <td>${d.totalTrips}</td>
-        <td>₹${Math.round(d.avgFare||0)}</td>
-      </tr>`).join('');
-  } catch(e) { console.error('Analytics error:', e); }
-}
-
-// ─── INIT ─────────────────────────────────────────────────────────
-loadStats();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

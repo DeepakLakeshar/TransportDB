@@ -1,13 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { getDB } = require('../config/db');
-const { ObjectId } = require('mongodb');
+const Driver = require('../models/Driver');
 
-// GET /api/drivers — All drivers
+// GET /api/drivers — All drivers from 'drivers' collection
 router.get('/', async (req, res) => {
   try {
-    const db = getDB();
-    const drivers = await db.collection('drivers').find({}).toArray();
+    const drivers = await Driver.find();
     res.json(drivers);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -15,41 +13,44 @@ router.get('/', async (req, res) => {
 // GET /api/drivers/:id — Single driver
 router.get('/:id', async (req, res) => {
   try {
-    const db = getDB();
-    const driver = await db.collection('drivers').findOne({ driver_id: req.params.id });
+    const driver = await Driver.findById(req.params.id);
     if (!driver) return res.status(404).json({ error: 'Driver not found' });
     res.json(driver);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// POST /api/drivers — Create new driver
+// POST /api/drivers — Create new driver → saves to 'drivers' collection
 router.post('/', async (req, res) => {
   try {
-    const db = getDB();
-    const result = await db.collection('drivers').insertOne(req.body);
-    res.status(201).json({ success: true, insertedId: result.insertedId });
+    const { name, mobile, driverId, status } = req.body;
+    if (!name || !mobile) return res.status(400).json({ error: 'Name and mobile are required' });
+    const exists = await Driver.findOne({ mobile });
+    if (exists) return res.status(400).json({ error: 'Mobile already registered' });
+    const driver = await Driver.create({ name, mobile, driverId, status });
+    res.status(201).json({ success: true, driver });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // PUT /api/drivers/:id — Update driver
 router.put('/:id', async (req, res) => {
   try {
-    const db = getDB();
     const { _id, ...updateData } = req.body;
-    const result = await db.collection('drivers').updateOne(
-      { driver_id: req.params.id },
-      { $set: updateData }
+    const driver = await Driver.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true }
     );
-    res.json({ success: true, matchedCount: result.matchedCount });
+    if (!driver) return res.status(404).json({ error: 'Driver not found' });
+    res.json({ success: true, driver });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // DELETE /api/drivers/:id — Delete driver
 router.delete('/:id', async (req, res) => {
   try {
-    const db = getDB();
-    const result = await db.collection('drivers').deleteOne({ driver_id: req.params.id });
-    res.json({ success: true, deletedCount: result.deletedCount });
+    const result = await Driver.findByIdAndDelete(req.params.id);
+    if (!result) return res.status(404).json({ error: 'Driver not found' });
+    res.json({ success: true, deletedCount: 1 });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

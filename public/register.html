@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Register — TransportMS</title>
+<meta name="description" content="Create a new passenger account on TransportMS"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#3B4FCD;--pd:#2D3AAF;--bg:#F0F2F5;--tx:#1A1D2E;--mu:#6B7280;--rd:#EF4444}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#3B2D8F 0%,#6B3FA0 100%);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.lbox{background:#fff;border-radius:20px;padding:2.5rem 2rem;width:90%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.llogo{text-align:center;font-size:2.2rem;margin-bottom:.35rem}
+.ltitle{font-size:1.55rem;font-weight:800;text-align:center;color:var(--tx)}
+.lsub{text-align:center;color:var(--mu);font-size:.83rem;margin:.2rem 0 1.5rem}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.7rem;font-weight:700;color:var(--mu);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
+.inp{width:100%;padding:0 14px;border:none;border-radius:10px;font-size:14px;color:var(--tx);background:#F5F6FA;outline:none;transition:.15s;font-family:inherit;height:44px}
+.inp:focus{background:#fff;box-shadow:0 0 0 2px var(--p)}
+.lbtn{width:100%;padding:.75rem;border:none;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--p);color:#fff;transition:.15s;margin-top:.25rem}
+.lbtn:hover{background:var(--pd)}
+.lbtn:disabled{opacity:.6;cursor:not-allowed}
+.forgot{text-align:center;margin-top:.85rem;font-size:.82rem;color:var(--mu)}
+.forgot a{color:var(--p);text-decoration:none;font-weight:600}
+.forgot a:hover{text-decoration:underline}
+.msg{padding:.65rem 1rem;border-radius:10px;font-size:.84rem;font-weight:500;text-align:center;margin-bottom:1rem;display:none}
+.msg.ok{background:#D1FAE5;color:#065F46}
+.msg.err{background:#FEE2E2;color:#991B1B}
+</style>
+</head>
+<body>
+<div class="lbox">
+  <div class="llogo">🚗</div>
+  <div class="ltitle">TransportMS</div>
+  <div class="lsub">Create a Passenger Account</div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="fg"><label>Full Name</label><input class="inp" id="rName" type="text" placeholder="Your full name" autocomplete="name"/></div>
+  <div class="fg"><label>Mobile Number</label><input class="inp" id="rMobile" type="tel" maxlength="10" placeholder="10-digit mobile" autocomplete="tel"/></div>
+  <div class="fg"><label>Password</label><input class="inp" id="rPass" type="password" placeholder="Create a password" onkeydown="if(event.key==='Enter')doRegister()"/></div>
+
+  <button class="lbtn" id="regBtn" onclick="doRegister()">Create Account</button>
+
+  <div class="forgot" style="margin-top:.85rem">Already have an account? <a href="/">Login</a></div>
+</div>
+
+<script>
+async function doRegister() {
+  const name   = document.getElementById('rName').value.trim();
+  const mobile = document.getElementById('rMobile').value.trim();
+  const pass   = document.getElementById('rPass').value;
+  const msg    = document.getElementById('msg');
+  const btn    = document.getElementById('regBtn');
+
+  msg.style.display = 'none';
+
+  if (!name || !mobile || !pass) { return showMsg('All fields are required.', true); }
+  if (!/^\d{10}$/.test(mobile))  { return showMsg('Enter a valid 10-digit mobile number.', true); }
+  if (pass.length < 6)           { return showMsg('Password must be at least 6 characters.', true); }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating account…';
+
+  try {
+    const res  = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, mobile, password: pass, role: 'passenger' })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      showMsg('✅ Account created! Redirecting to login…', false);
+      setTimeout(() => { window.location.href = '/'; }, 1800);
+    } else {
+      showMsg(data.message || 'Registration failed.', true);
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  } catch (e) {
+    showMsg('Connection error. Is the server running?', true);
+    btn.disabled = false;
+    btn.textContent = 'Create Account';
+  }
+}
+
+function showMsg(text, isErr) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + (isErr ? 'err' : 'ok');
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>

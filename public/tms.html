@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Transport Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f0f4f8;--card:#fff;--border:#e2e8f0;--primary:#0284c7;--primary2:#0369a1;--green:#16a34a;--red:#dc2626;--orange:#ea580c;--purple:#7c3aed;--text:#0f172a;--muted:#64748b;--font:'Inter',sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+header{background:var(--primary);color:#fff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.3rem;font-weight:800}
+.logo span{opacity:.7;font-size:.8rem;display:block;font-weight:400}
+.header-actions{display:flex;gap:.5rem;align-items:center}
+.btn{padding:.45rem 1rem;border:none;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.82rem;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary2)}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--card)}
+.btn-sm{padding:.3rem .7rem;font-size:.75rem}
+.container{max-width:1300px;margin:0 auto;padding:1.5rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab-btn{padding:.5rem 1.2rem;border:1.5px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-family:var(--font);font-size:.82rem;font-weight:500;color:var(--muted);transition:all .15s}
+.tab-btn.active,.tab-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.card-title{font-size:1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;text-align:center}
+.stat-num{font-size:2rem;font-weight:800;color:var(--primary)}
+.stat-label{font-size:.78rem;color:var(--muted);margin-top:.3rem}
+.quick-add{display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:var(--bg);padding:.7rem 1rem;text-align:left;font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+td{padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.badge-green{background:#dcfce7;color:#15803d}
+.badge-yellow{background:#fef9c3;color:#a16207}
+.badge-red{background:#fee2e2;color:#b91c1c}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:#f1f5f9;color:#475569}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:2rem;width:90%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-title{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem}
+.form-group{margin-bottom:1rem}
+label{display:block;font-size:.82rem;font-weight:600;margin-bottom:.35rem;color:var(--text)}
+input,select,textarea{width:100%;padding:.6rem .85rem;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.85rem;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.error{color:var(--red);font-size:.78rem;margin-top:.3rem}
+.success{color:var(--green);font-size:.78rem;margin-top:.3rem}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;color:#fff;padding:.75rem 1.2rem;border-radius:10px;font-size:.83rem;z-index:9999;opacity:0;transform:translateY(10px);transition:all .3s}
+.toast.show{opacity:1;transform:translateY(0)}
+.whatsapp-panel{background:#dcfce7;border:1.5px solid #86efac;border-radius:12px;padding:1.25rem;margin-top:1rem}
+.whatsapp-panel h4{color:#15803d;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
+.whatsapp-msg{background:#fff;border-radius:8px;padding:.85rem;font-size:.8rem;white-space:pre-wrap;border:1px solid #86efac;color:#1e293b;margin-bottom:1rem}
+.whatsapp-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-whatsapp{background:#25d366;color:#fff}
+.btn-whatsapp:hover{background:#1ebe5d}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0284c7,#7c3aed)}
+.login-box{background:var(--card);border-radius:20px;padding:2.5rem;width:90%;max-width:420px}
+.login-title{font-size:1.5rem;font-weight:800;text-align:center;margin-bottom.5rem;color:var(--text)}
+.login-subtitle{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:1.5rem}
+.role-tabs{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1.5rem}
+.role-tab{flex:1;padding:.6rem;text-align:center;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--muted);transition:all .15s;border:none;background:transparent;font-family:var(--font)}
+.role-tab.active{background:var(--primary);color:#fff}
+.sub-tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.sub-tab{font-size:.78rem;padding:.3rem .8rem;border-radius:20px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:var(--font);font-weight:500;color:var(--muted)}
+.sub-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+<div class="login-box">
+<div class="login-title">🚗 TransportMS</div>
+<div class="login-subtitle">Transport Management System</div>
+<div class="role-tabs">
+<button class="role-tab active" onclick="switchRole('admin')">Admin</button>
+
+<button class="role-tab" onclick="switchRole('passenger')">Passenger</button>
+</div>
+<div id="adminLogin">
+<div class="form-group"><label>Username</label><input id="adminUser" value="admin" placeholder="admin"/></div>
+<div class="form-group"><label>Password</label><input id="adminPass" type="password" value="admin123" placeholder="admin123"/></div>
+<button class="btn btn-primary" style="width:100%" onclick="loginAdmin()">Login as Admin</button>
+<div id="adminErr" class="error" style="text-align:center;margin-top:.5rem"></div>
+</div>
+<div id="passengerLogin" style="display:none">
+<div class="sub-tabs">
+<button class="sub-tab active" id="pLoginTab" onclick="switchPassTab('login')">Login</button>
+<button class="sub-tab" id="pRegTab" onclick="switchPassTab('register')">Register</button>
+<button class="sub-tab" id="pForgotTab" onclick="switchPassTab('forgot')">Forgot Password</button>
+</div>
+<div id="pLogin">
+<div class="form-group"><label>Mobile Number</label><input id="pLoginPhone" placeholder="10-digit mobile number" maxlength="10"/></div>
+<div class="form-group"><label>Password</label><input id="pLoginPass" type="password" placeholder="Password"/></div>
+<button class="btn btn-primary" style="width:100%" onclick="loginPassenger()">Login as Passenger</button>
+<div id="pLoginErr" class="error" style="text-align:center;margin-top:.5rem"></div>
+</div>
+<div id="pRegister" style="display:none">
+<div class="form-group"><label>Full Name</label><input id="pRegName" placeholder="Your full name"/></div>
+<div class="form-group"><label>Mobile Number</label><input id="pRegPhone" placeholder="10-digit mobile number" maxlength="10"/></div>
+<div class="form-group"><label>Password</label><input id="pRegPass" type="password" placeholder="Create password"/></div>
+<button class="btn btn-green" style="width:100%" onclick="registerPassenger()">Register</button>
+<div id="pRegErr" class="error" style="text-align:center;margin-top:.5rem"></div>
+<div id="pRegOk" class="success" style="text-align:center;margin-top:.5rem"></div>
+</div>
+<div id="pForgot" style="display:none">
+<div class="form-group"><label>Mobile Number</label><input id="pForgotPhone" placeholder="10-digit mobile number" maxlength="10"/></div>
+<div class="form-group"><label>New Password</label><input id="pForgotPass" type="password" placeholder="New password"/></div>
+<button class="btn btn-primary" style="width:100%" onclick="forgotPassword()">Reset Password</button>
+<div id="pForgotErr" class="error" style="text-align:center;margin-top:.5rem"></div>
+<div id="pForgotOk" class="success" style="text-align:center;margin-top:.5rem"></div>
+</div>
+</div>
+</div>
+</div>
+<div id="appScreen" style="display:none">
+<header>
+<div class="logo">🚗 TransportMS<span id="roleLabel">Admin Dashboard</span></div>
+<div class="header-actions">
+<span id="userLabel" style="font-size:.82rem;opacity:.8"></span>
+<button class="btn btn-outline" onclick="logout()" style="color:#fff;border-color:rgba(255,255,255,.4)">Logout</button>
+</div>
+</header>
+<div class="container">
+<div class="tabs" id="mainTabs"></div>
+<div id="pages"></div>
+</div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+<div class="modal" id="modalBox">
+<div class="modal-title" id="modalTitle">Modal</div>
+<div id="modalBody"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// --- DATA LAYER ---------------------------------------------------
+const DB = {
+  get(key){ try{return JSON.parse(localStorage.getItem('tms_'+key)||'null')}catch{return null} },
+  set(key,val){ localStorage.setItem('tms_'+key,JSON.stringify(val)) },
+  list(key){ return this.get(key)||[] },
+  push(key,item){ const a=this.list(key); a.push(item); this.set(key,a); return item },
+  remove(key,id){ this.set(key,this.list(key).filter(x=>x.id!==id)) },
+  update(key,id,patch){ this.set(key,this.list(key).map(x=>x.id===id?{...x,...patch}:x)) }
+};
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6) }
+function today(){ return new Date().toISOString().split('T')[0] }
+
+function validatePhone(p){
+  return /^\d{10}$/.test(p.trim());
+}
+
+// --- TOAST -------------------------------------------------------
+function toast(msg, dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// --- AUTH STATE --------------------------------------------------
+let currentUser=null, currentRole=null;
+
+// Seed admin settings
+if(!DB.get('adminCreds')) DB.set('adminCreds',{username:'admin',password:'admin123'});
+
+// --- LOGIN SCREEN -------------------------------------------------
+function switchRole(r){
+  ['admin','passenger'].forEach(x=>{
+    document.getElementById(x+'Login').style.display=x===r?'block':'none';
+  });
+  document.querySelectorAll('.role-tab').forEach((b,i)=>{
+    b.classList.toggle('active',['admin','passenger'][i]===r);
+  });
+}
+
+function switchPassTab(t){
+  ['login','register','forgot'].forEach(x=>{
+    document.getElementById('p'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=x===t?'block':'none';
+    document.getElementById('p'+x.charAt(0).toUpperCase()+x.slice(1)+'Tab').classList.toggle('active',x===t);
+  });
+}
+
+// Fix tab IDs
+function switchPassTab(t){
+  const map={login:'pLogin',register:'pRegister',forgot:'pForgot'};
+  const tabMap={login:'pLoginTab',register:'pRegTab',forgot:'pForgotTab'};
+  Object.keys(map).forEach(k=>{
+    document.getElementById(map[k]).style.display=k===t?'block':'none';
+    document.getElementById(tabMap[k]).classList.toggle('active',k===t);
+  });
+}
+
+function loginAdmin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value;
+  const creds=DB.get('adminCreds');
+  if(u===creds.username && p===creds.password){
+    currentRole='admin'; currentUser={username:u,name:'Administrator'};
+    showApp();
+  } else {
+    document.getElementById('adminErr').textContent='Invalid credentials';
+  }
+}
+
+
+function loginPassenger(){
+  const phone=document.getElementById('pLoginPhone').value.trim();
+  const pass=document.getElementById('pLoginPass').value;
+  const errEl=document.getElementById('pLoginErr');
+  if(!validatePhone(phone)){ errEl.textContent='Please enter a valid 10-digit mobile number'; return; }
+  const passengers=DB.list('passengers');
+  const p=passengers.find(x=>x.phone===phone && x.password===pass);
+  if(!p){ errEl.textContent='Mobile number or password incorrect'; return; }
+  currentRole='passenger'; currentUser=p; showApp();
+}
+
+function registerPassenger(){
+  const name=document.getElementById('pRegName').value.trim();
+  const phone=document.getElementById('pRegPhone').value.trim();
+  const pass=document.getElementById('pRegPass').value;
+  const errEl=document.getElementById('pRegErr');
+  const okEl=document.getElementById('pRegOk');
+  errEl.textContent=''; okEl.textContent='';
+  if(!name){ errEl.textContent='Name is required'; return; }
+  if(!validatePhone(phone)){ errEl.textContent='Please enter a valid 10-digit mobile number'; return; }
+  if(pass.length<4){ errEl.textContent='Password must be at least 4 characters'; return; }
+  if(DB.list('passengers').find(x=>x.phone===phone)){ errEl.textContent='Mobile number already registered'; return; }
+  const id='PSG'+uid().slice(0,6).toUpperCase();
+  DB.push('passengers',{id,passengerId:id,name,phone,password:pass,status:'approved',createdAt:today(),bookings:[]});
+  okEl.textContent='Registration successful. You can now log in.';
+  document.getElementById('pRegName').value=''; document.getElementById('pRegPhone').value=''; document.getElementById('pRegPass').value='';
+}
+
+function forgotPassword(){
+  const phone=document.getElementById('pForgotPhone').value.trim();
+  const pass=document.getElementById('pForgotPass').value;
+  const errEl=document.getElementById('pForgotErr');
+  const okEl=document.getElementById('pForgotOk');
+  errEl.textContent=''; okEl.textContent='';
+  if(!validatePhone(phone)){ errEl.textContent='Please enter a valid 10-digit mobile number'; return; }
+  if(pass.length<4){ errEl.textContent='New password must be at least 4 characters'; return; }
+  const passengers=DB.list('passengers');
+  const p=passengers.find(x=>x.phone===phone);
+  if(!p){ errEl.textContent='No account found with this mobile number'; return; }
+  DB.update('passengers',p.id,{password:pass});
+  okEl.textContent='Password reset! You can now login.';
+}
+
+function logout(){
+  currentUser=null; currentRole=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('appScreen').style.display='none';
+}
+
+// --- APP SHELL ---------------------------------------------------
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  document.getElementById('userLabel').textContent=currentUser.name||currentUser.username||'';
+  document.getElementById('roleLabel').textContent=
+    currentRole==='admin'?'Admin Dashboard':
+    currentRole==='driver'?'Driver Dashboard':'Passenger Dashboard';
+  buildPages();
+}
+
+function buildPages(){
+  const tabs=document.getElementById('mainTabs');
+  const pages=document.getElementById('pages');
+  tabs.innerHTML=''; pages.innerHTML='';
+  let tabList=[];
+  if(currentRole==='admin') tabList=['Dashboard','Passengers','Drivers','Vehicles','Bookings','Query Runner'];
+  if(currentRole==='passenger') tabList=['Book a Trip','My Bookings'];
+  tabList.forEach((t,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(i===0?' active':'');
+    btn.textContent=t;
+    const id='pg_'+t.replace(/\s+/g,'_');
+    btn.onclick=()=>{ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); renderPage(t); };
+    tabs.appendChild(btn);
+    const pg=document.createElement('div');
+    pg.className='page'+(i===0?' active':'');
+    pg.id=id;
+    pages.appendChild(pg);
+  });
+  renderPage(tabList[0]);
+}
+
+function renderPage(name){
+  const id='pg_'+name.replace(/\s+/g,'_');
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(name==='Dashboard') el.innerHTML=renderDashboard();
+  else if(name==='Passengers') el.innerHTML=renderPassengersAdmin();
+  else if(name==='Drivers') el.innerHTML=renderDriversAdmin();
+  else if(name==='Vehicles') el.innerHTML=renderVehiclesAdmin();
+  else if(name==='Bookings') el.innerHTML=renderBookingsAdmin();
+  else if(name==='Query Runner') el.innerHTML=renderQueryRunner();
+  else if(name==='Book a Trip') el.innerHTML=renderBookingForm();
+  else if(name==="My Bookings") el.innerHTML=renderMyBookings();
+}
+// --- RENDER FUNCTIONS ---------------------------------------------
+function statCard(num,label,color='var(--primary)'){
+  return `<div class="stat-card"><div class="stat-num" style="color:${color}">${num}</div><div class="stat-label">${label}</div></div>`;
+}
+
+function renderDashboard(){
+  const passengers=DB.list('passengers');
+  const drivers=DB.list('drivers');
+  const vehicles=DB.list('vehicles');
+  const bookings=DB.list('bookings');
+  return `
+<div class="quick-add">
+  <button class="btn btn-primary" onclick="openAddDriver()">➕ Add Driver</button>
+  
+  <button class="btn" style="background:var(--orange);color:#fff" onclick="openAddVehicle()">➕ Add Vehicle</button>
+</div>
+<div class="stats-grid">
+  ${statCard(passengers.length,'Total Passengers','var(--purple)')}
+  ${statCard(passengers.filter(p=>p.status==='pending').length,'Pending Approval','var(--orange)')}
+  ${statCard(drivers.length,'Drivers','var(--primary)')}
+  ${statCard(vehicles.length,'Vehicles','var(--green)')}
+  ${statCard(bookings.filter(b=>b.status==='pending').length,'Pending Bookings','var(--red)')}
+  ${statCard(bookings.filter(b=>b.status==='approved').length,'Approved Bookings','var(--green)')}
+</div>
+<div class="card">
+  <div class="card-title">⏳ Pending Bookings</div>
+  <table>
+    <tr><th>Passenger</th><th>Pickup</th><th>Drop</th><th>Vehicle</th><th>Dates</th><th>Fare</th><th>Action</th></tr>
+    ${DB.list('bookings').filter(b=>b.status==='pending').map(b=>`
+    <tr>
+      <td>${b.passengerName}</td><td>${b.pickup}</td><td>${b.drop}</td>
+      <td>${b.vehicleType}</td><td>${b.startDate} → ${b.endDate}</td>
+      <td>₹${b.fare}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="openApproveBooking('${b.id}')">Assign & Approve</button></td>
+    </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">No pending bookings</td></tr>'}
+  </table>
+</div>`;
+}
+
+function renderPassengersAdmin(){
+  const passengers=DB.list('passengers');
+  return `
+<div class="card">
+  <div class="section-header"><div class="card-title" style="margin:0">👥 Passengers</div>
+  <button class="btn btn-primary btn-sm" onclick="openAddPassenger()">➕ Add Passenger</button></div>
+  <table>
+    <tr><th>Name</th><th>Phone</th><th>Status</th><th>Registered</th><th>Action</th></tr>
+    ${passengers.length===0?'<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--muted)">No passengers yet</td></tr>':
+    passengers.map(p=>`
+    <tr>
+      <td>${p.name}</td><td>${p.phone}</td>
+      <td><span class="badge badge-${p.status==='approved'?'green':p.status==='pending'?'yellow':'red'}">${p.status}</span></td>
+      <td>${p.createdAt||''}</td>
+      <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+        ${p.status==='pending'?`<button class="btn btn-green btn-sm" onclick="approvePassenger('${p.id}')">Approve</button>
+        <button class="btn btn-red btn-sm" onclick="rejectPassenger('${p.id}')">Reject</button>`:''}
+        <button class="btn btn-sm" style="background:#fee2e2;color:var(--red)" onclick="deletePassenger('${p.id}')">🗑 Delete</button>
+      </td>
+    </tr>`).join('')}
+  </table>
+</div>`;
+}
+
+function renderDriversAdmin(){
+  const drivers=DB.list('drivers');
+  return `
+<div class="card">
+  <div class="section-header"><div class="card-title" style="margin:0">🚗 Drivers</div>
+  <button class="btn btn-primary btn-sm" onclick="openAddDriver()">➕ Add Driver</button></div>
+  <table>
+    <tr><th>Driver ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr>
+    ${drivers.length===0?'<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--muted)">No drivers yet</td></tr>':
+    drivers.map(d=>`
+    <tr>
+      <td><span class="badge badge-blue">${d.driverId}</span></td>
+      <td>${d.name}</td><td>${d.phone||'-'}</td>
+      <td><span class="badge badge-${d.status==='active'?'green':'gray'}">${d.status||'active'}</span></td>
+      <td><button class="btn btn-sm" style="background:#fee2e2;color:var(--red)" onclick="deleteDriver('${d.id}')">🗑 Delete</button></td>
+    </tr>`).join('')}
+  </table>
+</div>`;
+}
+
+function renderVehiclesAdmin(){
+  const vehicles=DB.list('vehicles');
+  return `
+<div class="card">
+  <div class="section-header"><div class="card-title" style="margin:0">🚌 Vehicles</div>
+  <button class="btn btn-sm" style="background:var(--orange);color:#fff" onclick="openAddVehicle()">➕ Add Vehicle</button></div>
+  <table>
+    <tr><th>Vehicle ID</th><th>Type</th><th>Registration</th><th>Seats</th><th>Status</th><th>Action</th></tr>
+    ${vehicles.length===0?'<tr><td colspan="6" style="text-align:center;padding:1.5rem;color:var(--muted)">No vehicles yet</td></tr>':
+    vehicles.map(v=>`
+    <tr>
+      <td><span class="badge badge-blue">${v.vehicleId}</span></td>
+      <td>${v.type}</td><td>${v.reg||'-'}</td><td>${v.seats||'-'}</td>
+      <td><span class="badge badge-${v.status==='active'?'green':'gray'}">${v.status||'active'}</span></td>
+      <td><button class="btn btn-sm" style="background:#fee2e2;color:var(--red)" onclick="deleteVehicle('${v.id}')">🗑 Delete</button></td>
+    </tr>`).join('')}
+  </table>
+</div>`;
+}
+
+function renderBookingsAdmin(){
+  const bookings=DB.list('bookings');
+  return `
+<div class="card">
+  <div class="card-title">📋 All Bookings</div>
+  <table>
+    <tr><th>Passenger</th><th>Pickup</th><th>Drop</th><th>Dates</th><th>Fare</th><th>Status</th><th>Driver</th><th>Action</th></tr>
+    ${bookings.length===0?'<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:var(--muted)">No bookings yet</td></tr>':
+    bookings.map(b=>`
+    <tr>
+      <td>${b.passengerName}</td><td>${b.pickup}</td><td>${b.drop}</td>
+      <td>${b.startDate} → ${b.endDate}</td><td>₹${b.fare}</td>
+      <td><span class="badge badge-${b.status==='approved'?'green':b.status==='pending'?'yellow':'red'}">${b.status}</span></td>
+      <td>${b.driverName||'-'}</td>
+      <td style="display:flex;gap:.4rem">
+        ${b.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="openApproveBooking('${b.id}')">Approve</button>`:''}
+        <button class="btn btn-sm" style="background:#fee2e2;color:var(--red)" onclick="deleteBooking('${b.id}')">🗑</button>
+      </td>
+    </tr>`).join('')}
+  </table>
+</div>`;
+}
+
+
+function calcFare(vtype, start, end){
+  const days=Math.max(1,Math.ceil((new Date(end)-new Date(start))/(86400000))+1);
+  const rates={'4-Seater Car':1200,'8-Seater Van':2000,'12-Seater Bus':3200,'Mini Truck':2800};
+  return (rates[vtype]||1200)*days;
+}
+
+function renderBookingForm(){
+  return `<div class="card"><div class="card-title">🗓 Book a Trip</div>
+  <div class="form-group"><label>Pickup Location</label><input id="bkPickup" placeholder="Enter pickup location"/></div>
+  <div class="form-group"><label>Drop Location</label><input id="bkDrop" placeholder="Enter drop location"/></div>
+  <div class="form-group"><label>Start Date</label><input id="bkStart" type="date" value="${today()}" onchange="updateFare()"/></div>
+  <div class="form-group"><label>End Date</label><input id="bkEnd" type="date" value="${today()}" onchange="updateFare()"/></div>
+  <div class="form-group"><label>Vehicle Type</label>
+    <select id="bkVtype" onchange="updateFare()">
+      <option>4-Seater Car</option><option>8-Seater Van</option><option>12-Seater Bus</option><option>Mini Truck</option>
+    </select>
+  </div>
+  <div id="farePreview" style="background:var(--bg);border-radius:10px;padding:1rem;margin-bottom:1rem;font-weight:700;color:var(--primary);font-size:1.1rem">Estimated Fare: ₹1,200</div>
+  <button class="btn btn-primary" onclick="submitBooking()">Submit Booking</button>
+  <div id="bkErr" class="error" style="margin-top:.5rem"></div>
+  <div id="bkOk" class="success" style="margin-top:.5rem"></div>
+  </div>`;
+}
+
+function updateFare(){
+  const s=document.getElementById('bkStart');
+  const e=document.getElementById('bkEnd');
+  const v=document.getElementById('bkVtype');
+  if(!s||!e||!v) return;
+  const fare=calcFare(v.value,s.value,e.value);
+  const fp=document.getElementById('farePreview');
+  if(fp) fp.textContent='Estimated Fare: ₹'+fare.toLocaleString('en-IN');
+}
+
+function renderMyBookings(){
+  const bookings=DB.list('bookings').filter(b=>b.passengerId===currentUser.id);
+  return `<div class="card"><div class="card-title">📋 My Bookings</div>
+  <table><tr><th>Pickup</th><th>Drop</th><th>Dates</th><th>Vehicle</th><th>Fare</th><th>Status</th><th>Driver</th></tr>
+  ${bookings.length===0?'<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--muted)">No bookings yet</td></tr>':
+  bookings.map(b=>`<tr>
+    <td>${b.pickup}</td><td>${b.drop}</td><td>${b.startDate} → ${b.endDate}</td>
+    <td>${b.vehicleType}</td><td>₹${b.fare}</td>
+    <td><span class="badge badge-${b.status==='approved'?'green':b.status==='pending'?'yellow':'red'}">${b.status}</span></td>
+    <td>${b.status==='approved'&&b.driverPhone?`<span class="badge badge-blue">📞 ${b.driverPhone}</span>`:(b.driverName||'—')}</td>
+  </tr>`).join('')}
+  </table></div>`;
+}
+// --- ACTIONS -----------------------------------------------------
+function approvePassenger(id){
+  DB.update('passengers',id,{status:'approved'});
+  toast('👤 Passenger approved'); renderPage('Dashboard'); renderPage('Passengers');
+}
+function rejectPassenger(id){
+  DB.update('passengers',id,{status:'rejected'});
+  toast('👤 Passenger rejected'); renderPage('Dashboard'); renderPage('Passengers');
+}
+function deletePassenger(id){
+  DB.remove('passengers',id); toast('👤 Passenger deleted'); renderPage('Passengers'); renderPage('Dashboard');
+}
+function deleteDriver(id){
+  DB.remove('drivers',id); toast('🗑 Driver deleted'); renderPage('Drivers'); renderPage('Dashboard');
+}
+function deleteVehicle(id){
+  DB.remove('vehicles',id); toast('🚌 Vehicle deleted'); renderPage('Vehicles'); renderPage('Dashboard');
+}
+function deleteBooking(id){
+  DB.remove('bookings',id); toast('🗓 Booking deleted'); renderPage('Bookings'); renderPage('Dashboard');
+}
+
+function submitBooking(){
+  const pickup=document.getElementById('bkPickup').value.trim();
+  const drop=document.getElementById('bkDrop').value.trim();
+  const start=document.getElementById('bkStart').value;
+  const end=document.getElementById('bkEnd').value;
+  const vtype=document.getElementById('bkVtype').value;
+  const errEl=document.getElementById('bkErr');
+  const okEl=document.getElementById('bkOk');
+  if(!pickup||!drop||!start||!end){ errEl.textContent='All fields required'; return; }
+  if(end<start){ errEl.textContent='End date must be after start date'; return; }
+  const fare=calcFare(vtype,start,end);
+  DB.push('bookings',{id:uid(),passengerId:currentUser.id,passengerName:currentUser.name,passengerPhone:currentUser.phone,pickup,drop,startDate:start,endDate:end,vehicleType:vtype,fare,status:'pending',createdAt:today()});
+  errEl.textContent=''; okEl.textContent='? Booking submitted! Awaiting admin approval.';
+  setTimeout(()=>{ renderPage('My Bookings'); document.querySelectorAll('.tab-btn').forEach(b=>{ if(b.textContent==='My Bookings'){ b.click(); } }); },1500);
+}
+
+// --- MODAL SYSTEM ------------------------------------------------
+function openModal(title, bodyHtml){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=bodyHtml;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function closeModalOnBg(e){
+  if(e.target===document.getElementById('modalOverlay')) closeModal();
+}
+
+// --- ADD DRIVER MODAL --------------------------------------------
+function openAddDriver(){
+  openModal('➕ Add Driver',`
+    <div class="form-group"><label>Full Name</label><input id="mDName" placeholder="Driver full name"/></div>
+    <div class="form-group"><label>Phone Number</label><input id="mDPhone" placeholder="10-digit mobile" maxlength="10"/></div>
+    <div class="form-group"><label>Password</label><input id="mDPass" type="password" placeholder="Set password"/></div>
+    <div id="mDErr" class="error"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem">
+      <button class="btn btn-primary" style="flex:1" onclick="saveDriver()">Save Driver</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function saveDriver(){
+  const name=document.getElementById('mDName').value.trim();
+  const phone=document.getElementById('mDPhone').value.trim();
+  const pass=document.getElementById('mDPass').value;
+  const errEl=document.getElementById('mDErr');
+  if(!name){ errEl.textContent='Name is required'; return; }
+  if(!validatePhone(phone)){ errEl.textContent='Please enter a valid 10-digit mobile number'; return; }
+  if(!pass){ errEl.textContent='Password is required'; return; }
+  const id=uid();
+  const driverId='DRV'+String(DB.list('drivers').length+1).padStart(3,'0');
+  DB.push('drivers',{id,driverId,name,phone,password:pass,status:'active',createdAt:today()});
+  closeModal(); toast('✅ Driver '+driverId+' added'); renderPage('Drivers'); renderPage('Dashboard');
+}
+
+// --- ADD PASSENGER MODAL (Admin) ---------------------------------
+function openAddPassenger(){
+  openModal('➕ Add Passenger',`
+    <div class="form-group"><label>Full Name</label><input id="mPName" placeholder="Passenger full name"/></div>
+    <div class="form-group"><label>Mobile Number</label><input id="mPPhone" placeholder="10-digit mobile" maxlength="10"/></div>
+    <div class="form-group"><label>Password</label><input id="mPPass" type="password" placeholder="Set password"/></div>
+    <div id="mPErr" class="error"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem">
+      <button class="btn btn-primary" style="flex:1" onclick="savePassengerAdmin()">Save Passenger</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function savePassengerAdmin(){
+  const name=document.getElementById('mPName').value.trim();
+  const phone=document.getElementById('mPPhone').value.trim();
+  const pass=document.getElementById('mPPass').value;
+  const errEl=document.getElementById('mPErr');
+  if(!name){ errEl.textContent='Name is required'; return; }
+  if(!validatePhone(phone)){ errEl.textContent='Please enter a valid 10-digit mobile number'; return; }
+  if(!pass){ errEl.textContent='Password is required'; return; }
+  if(DB.list('passengers').find(x=>x.phone===phone)){ errEl.textContent='Mobile number already registered'; return; }
+  const id=uid();
+  DB.push('passengers',{id,passengerId:'PSG'+id.slice(0,6).toUpperCase(),name,phone,password:pass,status:'approved',createdAt:today()});
+  closeModal(); toast('👤 Passenger added & approved'); renderPage('Passengers'); renderPage('Dashboard');
+}
+
+// --- ADD VEHICLE MODAL -------------------------------------------
+function openAddVehicle(){
+  openModal('➕ Add Vehicle',`
+    <div class="form-group"><label>Vehicle Type</label>
+      <select id="mVType"><option>4-Seater Car</option><option>8-Seater Van</option><option>12-Seater Bus</option><option>Mini Truck</option></select>
+    </div>
+    <div class="form-group"><label>Registration Number</label><input id="mVReg" placeholder="e.g. PB10AB1234"/></div>
+    <div class="form-group"><label>Number of Seats</label><input id="mVSeats" type="number" placeholder="e.g. 4"/></div>
+    <div id="mVErr" class="error"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem">
+      <button class="btn" style="flex:1;background:var(--orange);color:#fff" onclick="saveVehicle()">Save Vehicle</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function saveVehicle(){
+  const type=document.getElementById('mVType').value;
+  const reg=document.getElementById('mVReg').value.trim();
+  const seats=document.getElementById('mVSeats').value.trim();
+  const errEl=document.getElementById('mVErr');
+  if(!reg){ errEl.textContent='Registration number is required'; return; }
+  const id=uid();
+  const vehicleId='VH'+String(DB.list('vehicles').length+1).padStart(3,'0');
+  DB.push('vehicles',{id,vehicleId,type,reg,seats,status:'active',createdAt:today()});
+  closeModal(); toast('🚌 Vehicle '+vehicleId+' added'); renderPage('Vehicles'); renderPage('Dashboard');
+}
+// --- APPROVE BOOKING MODAL ---------------------------------------
+function openApproveBooking(id){
+  const booking=DB.list('bookings').find(b=>b.id===id);
+  if(!booking) return;
+  const drivers=DB.list('drivers').filter(d=>d.status==='active'||!d.status);
+  const vehicles=DB.list('vehicles').filter(v=>v.type===booking.vehicleType||(v.status==='active'||!v.status));
+  openModal('✅ Approve Booking',`
+    <div style="background:var(--bg);border-radius:8px;padding:.85rem;margin-bottom:1rem;font-size:.82rem">
+      <b>${booking.passengerName}</b> — ${booking.pickup} → ${booking.drop}<br>
+      ${booking.startDate} to ${booking.endDate} | ${booking.vehicleType} | <b>₹${booking.fare}</b>
+    </div>
+    <div class="form-group"><label>Assign Driver</label>
+      <select id="aDriver">
+        <option value="">-- Select Driver --</option>
+        ${drivers.map(d=>`<option value="${d.id}">${d.driverId} - ${d.name} (${d.phone||'No phone'})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>Assign Vehicle</label>
+      <select id="aVehicle">
+        <option value="">-- Select Vehicle --</option>
+        ${vehicles.map(v=>`<option value="${v.id}">${v.vehicleId} - ${v.type} (${v.reg||'No reg'})</option>`).join('')}
+      </select>
+    </div>
+    <div id="aErr" class="error"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem">
+      <button class="btn btn-green" style="flex:1" onclick="confirmApproveBooking('${id}')">Approve & Assign</button>
+      <button class="btn btn-red btn-sm" onclick="closeModal()">✕ Close</button>
+    </div>
+    <div id="waPanel"></div>`);
+}
+
+function confirmApproveBooking(bookingId){
+  const driverId=document.getElementById('aDriver').value;
+  const vehicleId=document.getElementById('aVehicle').value;
+  const errEl=document.getElementById('aErr');
+  if(!driverId){ errEl.textContent='Please select a driver'; return; }
+  if(!vehicleId){ errEl.textContent='Please select a vehicle'; return; }
+  const driver=DB.list('drivers').find(d=>d.id===driverId);
+  const vehicle=DB.list('vehicles').find(v=>v.id===vehicleId);
+  const booking=DB.list('bookings').find(b=>b.id===bookingId);
+  DB.update('bookings',bookingId,{
+    status:'approved',driverId:driver.id,driverName:driver.name,
+    driverPhone:driver.phone||'',vehicleRef:vehicle.vehicleId,approvedAt:today()
+  });
+  renderPage('Dashboard'); renderPage('Bookings');
+  const msg=[
+    'Trip Assignment - TransportMS',
+    '',
+    'Dear '+driver.name+',',
+    '',
+    'You have been assigned a new trip:',
+    '',
+    'Pickup: '+booking.pickup,
+    'Drop: '+booking.drop,
+    'Dates: '+booking.startDate+' to '+booking.endDate,
+    'Vehicle: '+vehicle.type+' ('+(vehicle.reg||vehicle.vehicleId)+')',
+    'Fare: ₹'+booking.fare,
+    'Passenger: '+booking.passengerName,
+    'Phone: '+(booking.passengerPhone||'N/A'),
+    '',
+    'Please confirm your availability. Thank you!'
+  ].join('\n');
+  const encoded=encodeURIComponent(msg);
+  const waLink=driver.phone?`https://wa.me/91${driver.phone}?text=${encoded}`:`https://wa.me/?text=${encoded}`;
+  document.getElementById('waPanel').innerHTML=`
+    <div class="whatsapp-panel">
+      <h4>📱 WhatsApp Dispatch</h4>
+      <div class="whatsapp-msg">${msg.replace(/\n/g,'<br>')}</div>
+      <div class="whatsapp-actions">
+        <a href="${waLink}" target="_blank" class="btn btn-whatsapp">📱 Open WhatsApp</a>
+        <button class="btn btn-outline" onclick="navigator.clipboard.writeText(${JSON.stringify(msg)}).then(()=>toast('?? Copied!'))">📋 Copy Message</button>
+        <button class="btn btn-red" onclick="closeModal(); toast('? Booking approved!')">? Done / Close</button>
+      </div>
+    </div>`;
+  document.getElementById('aErr').textContent='';
+}
+
+// ─── QUERY RUNNER ─────────────────────────────────────────────────────────────────
+function renderQueryRunner() {
+  var html = '<div class="card">';
+  html += '<div class="card-title">Query Runner</div>';
+  html += '<p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">Run CRUD queries. Supports MongoDB-style syntax on passengers, drivers, vehicles, bookings.</p>';
+  html += '<div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrInsert(this)">+ Passenger</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrInsert(this)">+ Driver</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrInsert(this)">+ Vehicle</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrFind(this)">Find Passengers</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrFind(this)">Find Drivers</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrFind(this)">Find Vehicles</button>';
+  html += '<button class="btn btn-sm btn-outline" onclick="qrFind(this)">Find Bookings</button>';
+  html += '</div>';
+  html += '<div class="form-group"><label>Query (MongoDB-style)</label>';
+  html += '<textarea id="qrInput" rows="5" style="font-family:monospace;font-size:.82rem;resize:vertical" placeholder="db.passengers.find({}) | db.drivers.insertOne({name:Name,phone:9876543210,password:pass}) | db.passengers.countDocuments({})"></textarea></div>';
+  html += '<div style="display:flex;gap:.5rem;margin-bottom:1rem">';
+  html += '<button class="btn btn-primary" onclick="runQuery()">Run Query</button>';
+  html += '<button class="btn btn-outline" onclick="clearQR()">Clear</button>';
+  html += '</div>';
+  html += '<div id="qrOutput" style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:1rem;font-family:monospace;font-size:.8rem;min-height:80px;white-space:pre-wrap;word-break:break-all;display:none"></div>';
+  html += '</div>';
+  return html;
+}
+
+function qrInsert(btn) {
+  var label = btn.textContent.trim();
+  var col = label.replace('+ ', '').toLowerCase() + 's';
+  var templates = {
+    passengers: 'db.passengers.insertOne({name: John Doe, phone: 9876543210, password: pass123})',
+    drivers: 'db.drivers.insertOne({name: Driver Name, phone: 9876543210, password: pass123})',
+    vehicles: 'db.vehicles.insertOne({type: 4-Seater Car, reg: PB10AB0001, seats: 4})'
+  };
+  var el = document.getElementById('qrInput');
+  if (el) el.value = templates[col] || ('db.' + col + '.insertOne({})');
+}
+
+function qrFind(btn) {
+  var label = btn.textContent.trim();
+  var col = label.replace('Find ', '').toLowerCase();
+  var el = document.getElementById('qrInput');
+  if (el) el.value = 'db.' + col + '.find({})';
+}
+
+function clearQR() {
+  var i = document.getElementById('qrInput');
+  var o = document.getElementById('qrOutput');
+  if (i) i.value = '';
+  if (o) { o.innerHTML = ''; o.style.display = 'none'; }
+}
+
+function runQuery() {
+  var raw = (document.getElementById('qrInput').value || '').trim();
+  var out = document.getElementById('qrOutput');
+  out.style.display = 'block';
+  if (!raw) { out.textContent = 'Error: Empty query.'; return; }
+  var match = raw.match(/^db\.([a-zA-Z]+)\.([a-zA-Z]+)\(([\s\S]*)\)\s*$/);
+  if (!match) { out.textContent = 'Error: Invalid format.\nUse: db.<collection>.<operation>({...})'; return; }
+  var colRaw = match[1], op = match[2], argsRaw = match[3];
+  var allowed = ['passengers','drivers','vehicles','bookings'];
+  var allowedOps = ['find','findOne','insertOne','updateOne','deleteOne','countDocuments'];
+  if (allowed.indexOf(colRaw) === -1) { out.textContent = 'Error: Unknown collection. Allowed: ' + allowed.join(', '); return; }
+  if (allowedOps.indexOf(op) === -1) { out.textContent = 'Error: Unknown op. Allowed: ' + allowedOps.join(', '); return; }
+  function safeParseArg(str) {
+    str = str.trim();
+    if (!str || str === '{}') return {};
+    str = str.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
+    str = str.replace(/:\s*([^",{\[\]\d][^,}\]]*)/g, function(m, v) {
+      v = v.trim();
+      if (v === 'true' || v === 'false' || v === 'null') return ': ' + v;
+      return ': "' + v + '"';
+    });
+    return JSON.parse(str);
+  }
+  var filter = {}, updateDoc = {}, doc = {};
+  try {
+    if (op === 'insertOne') { doc = safeParseArg(argsRaw); }
+    else if (op === 'updateOne') {
+      var twoArgs = argsRaw.match(/^(\{[\s\S]*?\})\s*,\s*(\{[\s\S]*\})$/);
+      if (!twoArgs) { out.textContent = 'Error: updateOne needs two args: ({filter},{patch})'; return; }
+      filter = safeParseArg(twoArgs[1]); updateDoc = safeParseArg(twoArgs[2]);
+    } else { filter = safeParseArg(argsRaw); }
+  } catch(e) { out.textContent = 'Parse error: ' + e.message; return; }
+  var data = DB.list(colRaw);
+  function matches(item, f) { return Object.keys(f).every(function(k){return item[k]===f[k];}); }
+  if (op === 'find') {
+    var res = Object.keys(filter).length===0 ? data : data.filter(function(x){return matches(x,filter);});
+    out.textContent = 'Found ' + res.length + ' doc(s):\n\n' + JSON.stringify(res, null, 2);
+  } else if (op === 'findOne') {
+    var r2 = Object.keys(filter).length===0 ? data[0] : data.find(function(x){return matches(x,filter);});
+    out.textContent = r2 ? JSON.stringify(r2, null, 2) : 'null (no match)';
+  } else if (op === 'countDocuments') {
+    var cnt = Object.keys(filter).length===0 ? data.length : data.filter(function(x){return matches(x,filter);}).length;
+    out.textContent = 'Count: ' + cnt;
+  } else if (op === 'insertOne') {
+    if (!doc || Object.keys(doc).length===0) { out.textContent = 'Error: Document cannot be empty.'; return; }
+    if (doc.phone && !/^\d{10}$/.test(String(doc.phone))) { out.textContent = 'Error: phone must be 10 digits.'; return; }
+    var newId = uid();
+    var newDoc = Object.assign({ id: newId }, doc, { createdAt: today(), status: doc.status||'approved' });
+    if (colRaw==='drivers') newDoc.driverId = 'DRV'+String(data.length+1).padStart(3,'0');
+    else if (colRaw==='passengers') newDoc.passengerId = 'PSG'+newId.slice(0,6).toUpperCase();
+    else if (colRaw==='vehicles') newDoc.vehicleId = 'VH'+String(data.length+1).padStart(3,'0');
+    DB.push(colRaw, newDoc);
+    out.textContent = 'Inserted:\n\n' + JSON.stringify(newDoc, null, 2);
+    renderPage('Dashboard');
+  } else if (op === 'updateOne') {
+    if (Object.keys(filter).length===0) { out.textContent = 'Error: Filter cannot be empty.'; return; }
+    var item = data.find(function(x){return matches(x,filter);});
+    if (!item) { out.textContent = 'No match for filter.'; return; }
+    DB.update(colRaw, item.id, updateDoc);
+    out.textContent = 'Updated:\n\n' + JSON.stringify(DB.list(colRaw).find(function(x){return x.id===item.id;}), null, 2);
+    renderPage('Dashboard');
+  } else if (op === 'deleteOne') {
+    if (Object.keys(filter).length===0) { out.textContent = 'Error: Filter cannot be empty (safety).'; return; }
+    var item = data.find(function(x){return matches(x,filter);});
+    if (!item) { out.textContent = 'No match for filter.'; return; }
+    DB.remove(colRaw, item.id);
+    out.textContent = 'Deleted:\n\n' + JSON.stringify(item, null, 2);
+    renderPage('Dashboard');
+  }
+}
+
+// --- KEYBOARD SHORTCUT -------------------------------------------
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+// --- INIT --------------------------------------------------------
+switchRole('admin');
+</script>
+</body>
+</html>
